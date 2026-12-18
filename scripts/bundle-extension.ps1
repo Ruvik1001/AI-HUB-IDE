@@ -16,4 +16,7 @@ New-Item -ItemType Directory -Force -Path $ExtDst | Out-Null
 Copy-Item "$ExtSrc\package.json" $ExtDst
 Copy-Item "$ExtSrc\out" (Join-Path $ExtDst "out") -Recurse
 Copy-Item "$ExtSrc\media" (Join-Path $ExtDst "media") -Recurse -ErrorAction SilentlyContinue
-Write-Host "Bundled extension → $ExtDst"
+# Record allowlist pin
+$allow = Get-Content (Join-Path $Root "extensions\allowlist.json") -Raw
+if ($allow -notmatch 'ai-hub.ai-hub') { throw "allowlist missing ai-hub.ai-hub" }
+Write-Host "Bundled extension → $ExtDst (allowlist OK)"

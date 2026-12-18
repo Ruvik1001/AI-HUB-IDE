@@ -32,6 +32,7 @@ import {
 import { currentDeviceMeta, pushPendingEdits } from "./localTools";
 import { pathLooksSensitive } from "./paths";
 import { initStatusBar, setAuthStatus, setBridgeStatus } from "./statusBar";
+import { runStartupCompatChecks } from "./compat";
 import { formatDiagnostics, runConnectionDiagnostics } from "./connection";
 import { extensionVersion } from "./version";
 
@@ -64,6 +65,7 @@ export function activate(context: vscode.ExtensionContext) {
   );
 
   void (async () => {
+    await runStartupCompatChecks(context, output);
     await loadStoredAuth();
     if (token() && hasRefresh()) {
       await tryRefresh();

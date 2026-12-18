@@ -1,0 +1,7 @@
+{
+  "extensions.autoUpdate": true,
+  "extensions.autoCheckUpdates": true,
+  "telemetry.telemetryLevel": "off",
+  "aihub.enableExtensionTelemetry": false,
+  "aihub.warnOnDuplicateInstall": true
+}

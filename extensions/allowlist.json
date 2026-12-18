@@ -1,0 +1,40 @@
+{
+  "$schema_comment": "Only these extensions may be preinstalled/bundled into AI-HUB IDE. Popular VS Code Marketplace extensions are NOT auto-installed.",
+  "gallery": {
+    "allowedOrigins": [
+      "https://open-vsx.org"
+    ],
+    "forbiddenOrigins": [
+      "https://marketplace.visualstudio.com",
+      "https://*.gallery.vsassets.io",
+      "https://*.vscode-cdn.net"
+    ]
+  },
+  "bundled": [
+    {
+      "id": "ai-hub.ai-hub",
+      "path": "extensions/ai-hub",
+      "source": "first-party",
+      "license": "MIT",
+      "redistributable": true,
+      "provenance": "https://github.com/Ruvik1001/AI-HUB-IDE/tree/main/extensions/ai-hub",
+      "review": {
+        "date": "2026-12-18",
+        "reviewer": "platform-owner",
+        "notes": "First-party; JWT in SecretStorage; no provider secrets; telemetry default off"
+      },
+      "required": true
+    }
+  ],
+  "recommendedOptional": [],
+  "updatePolicy": {
+    "bundledAutoUpdateFromGallery": false,
+    "userMayInstallFromOpenVSX": true,
+    "adminMayDisableGallery": true,
+    "documentSettings": [
+      "extensions.autoUpdate",
+      "extensions.autoCheckUpdates",
+      "aihub.enableExtensionTelemetry"
+    ]
+  }
+}

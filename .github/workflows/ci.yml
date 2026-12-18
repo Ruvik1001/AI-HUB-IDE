@@ -23,6 +23,22 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
+  gallery-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.20.0"
+      - name: Gallery / Marketplace guard
+        run: node scripts/check-gallery.mjs
+      - name: Extension SBOM
+        run: node scripts/generate-extension-sbom.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension-sbom
+          path: build-metadata/extension-sbom.cdx.json
+
   overlay-docs:
     runs-on: ubuntu-latest
     steps:
@@ -32,7 +48,14 @@ jobs:
           test -f UPSTREAM
           test -f product/product.json
           test -f docs/adr/ADR-001-downstream-strategy.md
+          test -f docs/adr/ADR-002-open-vsx-gallery.md
           test -f docs/licensing.md
+          test -f docs/extensions.md
+          test -f docs/privacy.md
+          test -f extensions/allowlist.json
+          test -f ThirdPartyNotices.txt
           grep -q 'UPSTREAM_SHA=' UPSTREAM
           grep -q 'AI-HUB IDE' product/product.json
+          grep -q 'open-vsx.org' product/product.json
           ! grep -qi 'marketplace.visualstudio.com' product/product.json
+          ! grep -qi 'gallery.vsassets.io' product/product.json
