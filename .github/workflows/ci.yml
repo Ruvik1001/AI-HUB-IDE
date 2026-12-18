@@ -79,3 +79,4 @@ jobs:
           ! grep -qi 'marketplace.visualstudio.com' product/product.json
           ! grep -qi 'gallery.vsassets.io' product/product.json
           node -e "const p=require('./build/platforms.json'); if(p.claimed.some(c=>c.id.startsWith('darwin'))) process.exit(1)"
+          python scripts/check_docs_ru.py
