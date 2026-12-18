@@ -33,12 +33,14 @@
   "nodejsRepository": "https://nodejs.org",
   "urlProtocol": "aihub-ide",
   "extensionsGallery": {
-    "serviceUrl": "",
-    "itemUrl": "",
-    "resourceUrlTemplate": "",
-    "controlUrl": "",
+    "serviceUrl": "https://open-vsx.org/vscode/gallery",
+    "itemUrl": "https://open-vsx.org/vscode/item",
+    "resourceUrlTemplate": "https://open-vsx.org/vscode/unpkg/{publisher}/{name}/{version}/{path}",
+    "extensionUrlTemplate": "https://open-vsx.org/vscode/gallery/{publisher}/{name}/latest",
+    "controlUrl": "https://raw.githubusercontent.com/EclipseFdn/publish-extensions/refs/heads/master/extension-control/extensions.json",
     "nlsBaseUrl": ""
   },
+  "extensionEnabledApiProposals": {},
   "extensionTips": {},
   "extensionImportantTips": {},
   "keymapExtensionTips": [],
@@ -46,17 +48,24 @@
   "trustedExtensionUrlPublicKeys": {},
   "trustedExtensionProtocolHandlers": [],
   "linkProtectionTrustedDomains": [
+    "https://open-vsx.org",
     "https://github.com/Ruvik1001/AI-HUB-IDE",
     "https://github.com/Ruvik1001/AI-HUB"
   ],
   "documentationUrl": "https://github.com/Ruvik1001/AI-HUB-IDE#readme",
+  "requestFeatureUrl": "https://github.com/Ruvik1001/AI-HUB-IDE/issues",
   "keyboardShortcutsUrlMac": "",
   "keyboardShortcutsUrlLinux": "",
   "keyboardShortcutsUrlWin": "",
   "introductoryVideosUrl": "",
   "tipsAndTricksUrl": "",
   "newsletterSignupUrl": "",
+  "twitterUrl": "",
+  "askForHelpUrl": "",
   "updateUrl": "",
   "quality": "stable",
-  "builtInExtensions": []
+  "enableTelemetry": false,
+  "builtInExtensions": [],
+  "aihubNotMicrosoftProduct": true,
+  "aihubBrandingDisclaimer": "AI-HUB IDE is an independent Code - OSS distribution. It is not Visual Studio Code, is not affiliated with Microsoft, and does not use the Visual Studio Marketplace."
 }

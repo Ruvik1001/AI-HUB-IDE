@@ -1,11 +1,22 @@
 {
   "name": "ai-hub",
   "displayName": "AI-HUB",
-  "description": "Connect AI-HUB IDE / VS Code-compatible hosts to an AI-HUB Platform server (chat + PC bridge)",
-  "version": "0.5.2",
+  "description": "Connect AI-HUB IDE / Code-OSS-compatible hosts to an AI-HUB Platform server (chat + PC bridge). Not affiliated with Microsoft.",
+  "version": "0.5.3",
   "publisher": "ai-hub",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ruvik1001/AI-HUB-IDE.git",
+    "directory": "extensions/ai-hub"
+  },
+  "homepage": "https://github.com/Ruvik1001/AI-HUB-IDE/tree/main/extensions/ai-hub",
+  "bugs": {
+    "url": "https://github.com/Ruvik1001/AI-HUB-IDE/issues"
+  },
   "engines": { "vscode": "^1.90.0" },
   "os": ["win32", "linux"],
+  "qna": "https://github.com/Ruvik1001/AI-HUB-IDE/issues",
   "capabilities": {
     "virtualWorkspaces": false,
     "untrustedWorkspaces": {
@@ -137,7 +148,12 @@
         "aihub.enableExtensionTelemetry": {
           "type": "boolean",
           "default": false,
-          "description": "Reserved. AI-HUB extension does not send product telemetry by default."
+          "description": "Opt-in only. Default false — no prompts/source/secrets uploaded as product telemetry. See docs/privacy.md."
+        },
+        "aihub.warnOnDuplicateInstall": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when both bundled and gallery copies of AI-HUB extension are installed."
         },
         "aihub.pollJobs": { "type": "boolean", "default": true },
         "aihub.sessionMode": {

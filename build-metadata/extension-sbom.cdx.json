@@ -1,0 +1,50 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-18T19:26:20.524Z",
+    "component": {
+      "type": "library",
+      "name": "ai-hub.ai-hub",
+      "version": "0.5.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "ai-hub.ai-hub",
+      "version": "0.5.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "aihub:bundled",
+          "value": "true"
+        }
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "name": "aihub:fileCount",
+      "value": "38"
+    },
+    {
+      "name": "aihub:gallery",
+      "value": "open-vsx.org"
+    }
+  ]
+}

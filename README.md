@@ -47,9 +47,14 @@ AI-HUB-COMPONENTS/
 | [docs/gap-analysis.md](docs/gap-analysis.md) | OSS vs product gaps |
 | [docs/upstream-sync.md](docs/upstream-sync.md) | How to bump upstream |
 | [docs/build.md](docs/build.md) | Build instructions |
+| [docs/extensions.md](docs/extensions.md) | Open VSX gallery + allowlist |
+| [docs/privacy.md](docs/privacy.md) | Telemetry / SecretStorage policy |
+| [docs/policy/oss-vs-marketplace.md](docs/policy/oss-vs-marketplace.md) | Microsoft FAQ distinctions |
 | [docs/licensing.md](docs/licensing.md) | License + open questions |
 | [docs/patch-list.md](docs/patch-list.md) | Core patches (none for MVP) |
 | [docs/smoke-test.md](docs/smoke-test.md) | Smoke checklist |
+
+**Gallery:** Open VSX only — never Visual Studio Marketplace.
 
 ## Extension
 

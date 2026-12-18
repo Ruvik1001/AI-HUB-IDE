@@ -1,0 +1,43 @@
+{
+  "generated": "2026-12-18",
+  "distribution": "AI-HUB IDE overlay + bundled extension",
+  "components": [
+    {
+      "name": "Code - OSS (microsoft/vscode)",
+      "version_pin": "see UPSTREAM",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2015 - present Microsoft Corporation",
+      "redistribute": "source build; preserve LICENSE.txt + notices",
+      "url": "https://github.com/microsoft/vscode"
+    },
+    {
+      "name": "AI-HUB IDE overlay",
+      "version": "repo main",
+      "license": "MIT",
+      "copyright": "AI-HUB IDE contributors",
+      "redistribute": true,
+      "url": "https://github.com/Ruvik1001/AI-HUB-IDE"
+    },
+    {
+      "name": "ai-hub.ai-hub extension",
+      "version": "0.5.3",
+      "license": "MIT",
+      "copyright": "AI-HUB IDE contributors",
+      "redistribute": true,
+      "bundled": true,
+      "url": "https://github.com/Ruvik1001/AI-HUB-IDE/tree/main/extensions/ai-hub"
+    },
+    {
+      "name": "Open VSX Registry (service)",
+      "license": "service — Eclipse Foundation",
+      "redistribute": false,
+      "notes": "Network gallery only; not redistributed in the IDE binary",
+      "url": "https://open-vsx.org/"
+    }
+  ],
+  "explicitly_not_included": [
+    "Visual Studio Marketplace extensions or Microsoft proprietary VS Code assets",
+    "GitHub Copilot / defaultChatAgent product hooks",
+    "Unreviewed third-party extensions from stock VS Code recommendations"
+  ]
+}
