@@ -39,13 +39,15 @@ Artifacts and digests land in `build-metadata/` (gitignored binaries; metadata J
 
 ## Platform claim policy
 
+See [`docs/platform-support.md`](platform-support.md) and [`build/platforms.json`](../build/platforms.json).
+
 | Platform | Status |
 |----------|--------|
-| Windows x64 developer build | Attempted in this environment — see `build-metadata/BUILD_STATUS.md` |
-| macOS | **Not built here** — do not claim |
-| Linux | **Not built here** — do not claim |
-| Signed installers | **Not produced** |
+| Linux x64 / Windows x64 **overlay-package** | **Claimed** — clean CI smoke (`overlay-build` workflow) |
+| Electron IDE installers | **Not claimed** — unsigned preview only when credentials/build exist |
+| macOS / ARM | **Not claimed** |
+| Signed stable installers | **Not produced** (no signing credentials) |
 
-## Matrix (aspirational)
+## Releases & updates
 
-Document only. CI matrix may later build win/linux/mac; until green, keep claims honest.
+[`docs/release.md`](release.md) — channels, signing, SBOM, rollback/enterprise pin.

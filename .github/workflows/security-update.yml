@@ -1,0 +1,31 @@
+name: Security update
+
+on:
+  workflow_dispatch:
+    inputs:
+      upstream_tag:
+        description: Upstream tag containing the fix
+        required: true
+      advisory:
+        description: Advisory / CVE URL or ID
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  accelerated:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Delegate to upstream-sync security path
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run upstream-sync.yml \
+            -f upstream_tag="${{ inputs.upstream_tag }}" \
+            -f security=true
+          echo "Triggered sync/security branch for ${{ inputs.upstream_tag }}"
+          echo "Advisory: ${{ inputs.advisory }}"
+          echo "Next: review PR, run Overlay build, ship preview then signed stable (docs/upstream-sync.md)."

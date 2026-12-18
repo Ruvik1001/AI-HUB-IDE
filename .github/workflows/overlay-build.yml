@@ -1,0 +1,73 @@
+name: Overlay build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Channel label for metadata
+        default: preview
+        type: choice
+        options: [preview, nightly, stable]
+
+concurrency:
+  group: overlay-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  matrix:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x64
+            os: ubuntu-latest
+          - platform: windows-x64
+            os: windows-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.20.0"
+          cache: npm
+          cache-dependency-path: extensions/ai-hub/package-lock.json
+
+      - name: Overlay unit checks
+        shell: bash
+        run: |
+          node scripts/check-gallery.mjs
+          node scripts/compare-patch-surface.mjs
+          node scripts/verify-update-manifest.mjs
+          npm run test:update
+
+      - name: Linux overlay smoke
+        if: matrix.platform == 'linux-x64'
+        env:
+          AIHUB_CHANNEL: ${{ github.event.inputs.channel || 'preview' }}
+          AIHUB_UNSIGNED: "1"
+        run: |
+          chmod +x scripts/*.sh
+          bash scripts/ci-smoke-overlay.sh
+
+      - name: Windows overlay smoke
+        if: matrix.platform == 'windows-x64'
+        env:
+          AIHUB_CHANNEL: ${{ github.event.inputs.channel || 'preview' }}
+          AIHUB_UNSIGNED: "1"
+        shell: pwsh
+        run: .\scripts\ci-smoke-overlay.ps1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: overlay-${{ matrix.platform }}-${{ github.sha }}
+          path: |
+            dist-artifacts/${{ matrix.platform }}/
+            build-metadata/extension-sbom.cdx.json
+            build-metadata/patch-surface-report.json
+            ThirdPartyNotices.txt
+          if-no-files-found: warn

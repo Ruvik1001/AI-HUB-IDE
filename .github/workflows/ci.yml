@@ -34,10 +34,18 @@ jobs:
         run: node scripts/check-gallery.mjs
       - name: Extension SBOM
         run: node scripts/generate-extension-sbom.mjs
+      - name: Patch surface
+        run: node scripts/compare-patch-surface.mjs
+      - name: Update manifest self-check
+        run: node scripts/verify-update-manifest.mjs
+      - name: Channel / updater unit tests
+        run: npm run test:update
       - uses: actions/upload-artifact@v4
         with:
           name: extension-sbom
-          path: build-metadata/extension-sbom.cdx.json
+          path: |
+            build-metadata/extension-sbom.cdx.json
+            build-metadata/patch-surface-report.json
 
   overlay-docs:
     runs-on: ubuntu-latest
@@ -47,15 +55,27 @@ jobs:
         run: |
           test -f UPSTREAM
           test -f product/product.json
+          test -f build/platforms.json
+          test -f channels/stable.json
+          test -f channels/preview.json
+          test -f channels/nightly.json
+          test -f channels/update-public-key.pem
           test -f docs/adr/ADR-001-downstream-strategy.md
           test -f docs/adr/ADR-002-open-vsx-gallery.md
           test -f docs/licensing.md
           test -f docs/extensions.md
           test -f docs/privacy.md
+          test -f docs/release.md
+          test -f docs/upstream-sync.md
+          test -f docs/platform-support.md
+          test -f docs/api-matrix.md
           test -f extensions/allowlist.json
           test -f ThirdPartyNotices.txt
           grep -q 'UPSTREAM_SHA=' UPSTREAM
           grep -q 'AI-HUB IDE' product/product.json
           grep -q 'open-vsx.org' product/product.json
+          grep -q 'linux-x64' build/platforms.json
+          grep -q 'windows-x64' build/platforms.json
           ! grep -qi 'marketplace.visualstudio.com' product/product.json
           ! grep -qi 'gallery.vsassets.io' product/product.json
+          node -e "const p=require('./build/platforms.json'); if(p.claimed.some(c=>c.id.startsWith('darwin'))) process.exit(1)"

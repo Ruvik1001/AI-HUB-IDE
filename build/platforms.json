@@ -1,0 +1,58 @@
+{
+  "$schema_comment": "Only platforms listed under claimed[] may be advertised. Expand after clean CI + smoke.",
+  "policy": "honest-claims-only",
+  "upstream_pin_file": "UPSTREAM",
+  "claimed": [
+    {
+      "id": "linux-x64",
+      "os": "linux",
+      "arch": "x64",
+      "artifact_kind": "overlay-package",
+      "ci_runner": "ubuntu-latest",
+      "electron_installer": false,
+      "signing": "unsigned-preview-until-credentials",
+      "smoke": "scripts/ci-smoke-overlay.sh",
+      "notes": "CI verifies fetch-upstream + product overlay + extension bundle + metadata. Full Electron installer is not claimed."
+    },
+    {
+      "id": "windows-x64",
+      "os": "windows",
+      "arch": "x64",
+      "artifact_kind": "overlay-package",
+      "ci_runner": "windows-latest",
+      "electron_installer": false,
+      "signing": "unsigned-preview-until-credentials",
+      "smoke": "scripts/ci-smoke-overlay.ps1",
+      "notes": "Same overlay package claims as linux-x64. Local Electron compile historically blocked by Node pin mismatch — do not advertise IDE .exe until BUILD_STATUS success."
+    }
+  ],
+  "not_claimed": [
+    {
+      "id": "darwin-x64",
+      "reason": "No clean CI/smoke yet"
+    },
+    {
+      "id": "darwin-arm64",
+      "reason": "No clean CI/smoke yet; notarization credentials absent"
+    },
+    {
+      "id": "linux-arm64",
+      "reason": "No clean CI/smoke yet"
+    },
+    {
+      "id": "windows-arm64",
+      "reason": "No clean CI/smoke yet"
+    },
+    {
+      "id": "electron-installer-*",
+      "reason": "Unsigned preview only via workflow_dispatch; never advertised as stable without signing + smoke"
+    }
+  ],
+  "channels_allowed_for_claimed_artifacts": ["preview", "nightly", "stable"],
+  "stable_requires": {
+    "signed_manifest": true,
+    "signing_credentials": true,
+    "smoke_green": true,
+    "electron_installer": false
+  }
+}

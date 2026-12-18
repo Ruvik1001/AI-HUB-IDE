@@ -45,8 +45,11 @@ AI-HUB-COMPONENTS/
 |-----|---------|
 | [docs/upstream-baseline.md](docs/upstream-baseline.md) | Feasibility pin |
 | [docs/gap-analysis.md](docs/gap-analysis.md) | OSS vs product gaps |
-| [docs/upstream-sync.md](docs/upstream-sync.md) | How to bump upstream |
+| [docs/upstream-sync.md](docs/upstream-sync.md) | Upstream cadence + security sync |
 | [docs/build.md](docs/build.md) | Build instructions |
+| [docs/platform-support.md](docs/platform-support.md) | Claimed OS/arch only |
+| [docs/release.md](docs/release.md) | Channels, signing, SBOM, updates |
+| [docs/api-matrix.md](docs/api-matrix.md) | IDE ↔ Platform compatibility |
 | [docs/extensions.md](docs/extensions.md) | Open VSX gallery + allowlist |
 | [docs/privacy.md](docs/privacy.md) | Telemetry / SecretStorage policy |
 | [docs/policy/oss-vs-marketplace.md](docs/policy/oss-vs-marketplace.md) | Microsoft FAQ distinctions |

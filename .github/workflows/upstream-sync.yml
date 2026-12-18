@@ -1,0 +1,114 @@
+name: Upstream sync
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      upstream_tag:
+        description: Upstream vscode tag (empty = probe only)
+        required: false
+        default: ""
+      security:
+        description: Use accelerated security branch naming
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    outputs:
+      current_tag: ${{ steps.pin.outputs.tag }}
+      latest_stable: ${{ steps.probe.outputs.latest }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: pin
+        run: echo "tag=$(grep '^UPSTREAM_TAG=' UPSTREAM | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+      - id: probe
+        run: |
+          # Prefer numeric stable tags; ignore insiders
+          LATEST=$(git ls-remote --tags --refs https://github.com/microsoft/vscode.git \
+            | awk -F/ '{print $NF}' \
+            | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' \
+            | sort -V \
+            | tail -1)
+          echo "latest=$LATEST" >> "$GITHUB_OUTPUT"
+          echo "Pinned=$(grep '^UPSTREAM_TAG=' UPSTREAM | cut -d= -f2) latest_stable=$LATEST"
+
+  sync:
+    needs: probe
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.upstream_tag != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.20.0"
+
+      - name: Resolve tag SHA and open sync branch
+        env:
+          TAG: ${{ inputs.upstream_tag }}
+          SECURITY: ${{ inputs.security }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          SHA=$(git ls-remote --tags https://github.com/microsoft/vscode.git "refs/tags/${TAG}" | awk '{print $1}')
+          if [ -z "$SHA" ]; then echo "Tag not found: $TAG"; exit 1; fi
+          BRANCH="sync/oss-${TAG}"
+          if [ "$SECURITY" = "true" ]; then BRANCH="sync/security-$(date -u +%Y%m%d)-${TAG}"; fi
+          git config user.name "ai-hub-ide-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+
+          # Refresh pin fields (node/electron fetched from raw tag when possible)
+          NODE_VER=$(curl -fsSL "https://raw.githubusercontent.com/microsoft/vscode/${TAG}/.nvmrc" | tr -d '\r' || echo "22.20.0")
+          ELECTRON=$(curl -fsSL "https://raw.githubusercontent.com/microsoft/vscode/${TAG}/package.json" | node -e "let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const j=JSON.parse(d);console.log(j.devDependencies?.electron||'');})")
+          DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          UPSTREAM_TAG="$TAG" UPSTREAM_SHA="$SHA" NODE_VER="$NODE_VER" ELECTRON="$ELECTRON" UPSTREAM_COMMIT_DATE="$DATE" \
+            node scripts/write-upstream-pin.mjs
+
+          mkdir -p build-metadata
+          {
+            echo "# Sync attempt"
+            echo "- tag: $TAG"
+            echo "- sha: $SHA"
+            echo "- branch: $BRANCH"
+            echo "- security: $SECURITY"
+          } > build-metadata/sync-conflict-report.md
+
+          chmod +x scripts/*.sh
+          if ! bash scripts/fetch-upstream.sh; then
+            echo "## fetch failed" >> build-metadata/sync-conflict-report.md
+            exit 1
+          fi
+          bash scripts/apply-product.sh
+
+          # Apply patches if any
+          shopt -s nullglob
+          for p in patches/*.patch; do
+            if ! git -C .cache/vscode apply --check "$p"; then
+              echo "## patch failed: $p" >> build-metadata/sync-conflict-report.md
+              git -C .cache/vscode apply --check "$p" >> build-metadata/sync-conflict-report.md 2>&1 || true
+              exit 1
+            fi
+            git -C .cache/vscode apply "$p"
+          done
+
+          node scripts/compare-patch-surface.mjs
+          node scripts/check-gallery.mjs
+
+          git add UPSTREAM build-metadata/sync-conflict-report.md product/product.json || true
+          git commit -m "chore(sync): bump Code-OSS pin to ${TAG} (${SHA:0:12})" || echo "no commit"
+          git push -u origin "$BRANCH" --force-with-lease
+
+          gh pr create \
+            --title "chore(sync): Code-OSS ${TAG}" \
+            --body "## Upstream sync\n\n- Tag: \`${TAG}\`\n- SHA: \`${SHA}\`\n- Security accelerated: ${SECURITY}\n\nSee \`docs/upstream-sync.md\`. Conflict report: \`build-metadata/sync-conflict-report.md\`.\n\n## Checklist\n- [ ] Overlay matrix green\n- [ ] Extension engines compatible\n- [ ] Patch surface reviewed\n- [ ] RC tagged per docs/release.md" \
+            --base main --head "$BRANCH" || echo "PR may already exist"
