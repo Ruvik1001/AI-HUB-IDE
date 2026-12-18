@@ -463,6 +463,48 @@ html, body {
   .hint { display: none; }
 }
 
+.meta-bar {
+  padding: 4px 10px;
+  font-size: 11px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  background: var(--vscode-editorWidget-background, transparent);
+}
+.meta-bar.cost {
+  border-top: 1px solid var(--border);
+  border-bottom: none;
+}
+
+.timeline {
+  max-height: 28%;
+  overflow-y: auto;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+}
+.tl-step {
+  padding: 4px 0;
+  border-left: 2px solid var(--border);
+  padding-left: 8px;
+  margin: 4px 0;
+}
+.tl-step.tl-running { border-left-color: var(--vscode-progressBar-background, #0e70c0); }
+.tl-step.tl-success { border-left-color: var(--vscode-testing-iconPassed, #3ba55d); }
+.tl-step.tl-failure,
+.tl-step.tl-cancelled { border-left-color: var(--vscode-errorForeground, #f44747); }
+.tl-kind {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-size: 10px;
+}
+.tl-detail {
+  color: var(--muted);
+  white-space: pre-wrap;
+  margin-top: 2px;
+}
+.tl-dur { color: var(--muted); }
+
 /* High contrast: rely on VS Code tokens; reinforce borders */
 @media (forced-colors: active) {
   .bubble,
@@ -470,7 +512,8 @@ html, body {
   .toolbar button,
   .toolbar select,
   #input,
-  .attach-chip {
+  .attach-chip,
+  .tl-step {
     border: 1px solid CanvasText;
   }
   .bubble.tool .state-fail,

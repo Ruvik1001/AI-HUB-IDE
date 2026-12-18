@@ -1,29 +1,27 @@
 # Platform support
 
-## Policy
+## Desktop IDE installers (user-facing)
 
-Only platforms listed as **claimed** in [`build/platforms.json`](../build/platforms.json) may be advertised. Claims require a green clean-CI overlay smoke on that OS/arch. Full Electron installers are a **separate** claim and are currently **not** advertised.
+Only entries in [`build/platforms.json`](../build/platforms.json) → **`desktop_installers.claimed`** may be advertised as installable AI-HUB IDE.
 
-## Claimed (minimal verified set)
+| Platform | Status |
+|----------|--------|
+| Windows x64 | Pipeline ready (`electron-installer` workflow) — **not claimed** until clean VM smoke |
+| Linux x64 | Pipeline ready — **not claimed** until clean VM smoke |
+| macOS x64/arm64 | **Unsupported** |
+| Windows/Linux arm64 | **Unsupported** |
 
-| Platform | Artifact | CI | Electron installer | Signing |
-|----------|----------|----|--------------------|---------|
-| `linux-x64` | overlay-package | `ubuntu-latest` smoke | **No** | unsigned-preview until credentials |
-| `windows-x64` | overlay-package | `windows-latest` smoke | **No** | unsigned-preview until credentials |
+Pinned toolchain: [`UPSTREAM`](../UPSTREAM) — Node **24.22.3**, Electron target **43.8.13**, Code - OSS **1.151.0**. Builds must use that pin — never floating `main`.
 
-## Not claimed (do not advertise)
+See [`desktop-distribution.md`](desktop-distribution.md) and [`install-guide.md`](install-guide.md).
 
-- macOS (`darwin-x64`, `darwin-arm64`) — no clean CI/smoke; notarization credentials absent
-- `linux-arm64`, `windows-arm64`
-- Any signed/notarized Electron `.exe` / `.dmg` / `.AppImage` as **stable**
+## Overlay packages (CI / developers)
 
-## Expanding the matrix
+`overlay_packages.ci_verified` covers fetch + product overlay + extension bundle. **This is not a desktop IDE install.** Do not ship overlay ZIPs as the product installer.
 
-1. Add runner + smoke to CI.
-2. Pass install/upgrade tests on a clean VM (see `docs/release.md`).
-3. Update `build/platforms.json` `claimed[]` and this doc in the **same** PR.
-4. Only then mention the platform in README/marketing.
+## Expanding claims
 
-## Toolchain
-
-Pinned in [`UPSTREAM`](../UPSTREAM): Node **22.20.0**, Electron **39.2.3**, Code - OSS **1.107.1** (`994fd12f…`). Builds must use that pin — never floating `main`.
+1. Produce installer via `scripts/build-electron-installer.*` / `electron-installer` workflow.
+2. Complete `scripts/smoke-installer-checklist.md` on a **clean VM** (install → launch → Hub URL → auth → extension → files → terminal → update → downgrade refuse → uninstall).
+3. Add platform to `desktop_installers.claimed` and update this doc + install guide in the **same** PR.
+4. Stable channel additionally requires OS code signing (or explicit policy ban) + signed update manifest.

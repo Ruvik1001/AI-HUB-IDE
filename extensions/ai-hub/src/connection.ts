@@ -3,24 +3,47 @@
  * Tokens stay in SecretStorage; this module never logs secrets.
  */
 import { apiUrl, cfg, token } from "./api";
-import { actionableApiMessage, evaluateProductVersion } from "./apiMatrixPure";
+import {
+  actionableApiMessage,
+  evaluateProductVersion,
+  httpStatusKind,
+} from "./apiMatrixPure";
 import { formatDiagnostics, type CompatResultView } from "./connectionFormat";
 
 export type CompatResult = CompatResultView;
 export { formatDiagnostics };
 
-async function probe(path: string): Promise<{ status: number; body: Record<string, unknown> | null; error?: string }> {
+async function probe(
+  path: string,
+  opts?: { auth?: boolean }
+): Promise<{ status: number; body: Record<string, unknown> | null; error?: string }> {
   const url = `${apiUrl()}${path}`;
   try {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), cfg().get<number>("connectionTimeoutMs") || 8000);
-    const res = await fetch(url, { signal: ctrl.signal });
+    const headers: Record<string, string> = {};
+    if (opts?.auth && token()) {
+      headers.Authorization = `Bearer ${token()}`;
+    }
+    const res = await fetch(url, { signal: ctrl.signal, headers });
     clearTimeout(t);
     const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
     return { status: res.status, body };
   } catch (e) {
     return { status: 0, body: null, error: e instanceof Error ? e.message : String(e) };
   }
+}
+
+function pushHttpDiag(
+  status: number,
+  bucket: { errors: string[]; warnings: string[] },
+  asError = false
+): void {
+  const kind = httpStatusKind(status);
+  if (!kind) return;
+  const msg = actionableApiMessage(kind, `HTTP ${status}`);
+  if (asError || status === 401 || status >= 500) bucket.errors.push(msg);
+  else bucket.warnings.push(msg);
 }
 
 export async function runConnectionDiagnostics(): Promise<CompatResult> {
@@ -45,7 +68,10 @@ export async function runConnectionDiagnostics(): Promise<CompatResult> {
     return result;
   }
   result.livez = live.status === 200 ? "ok" : `http_${live.status}`;
-  if (live.status !== 200) errors.push(`livez HTTP ${live.status}`);
+  if (live.status !== 200) {
+    errors.push(`livez HTTP ${live.status}`);
+    pushHttpDiag(live.status, { errors, warnings }, true);
+  }
 
   const ready = await probe("/readyz");
   if (ready.error) {
@@ -54,6 +80,7 @@ export async function runConnectionDiagnostics(): Promise<CompatResult> {
     result.readyz = ready.status === 200 ? "ok" : `http_${ready.status}`;
     if (ready.status !== 200) {
       errors.push(actionableApiMessage("not_ready", `HTTP ${ready.status}`));
+      pushHttpDiag(ready.status, { errors, warnings });
     }
     if (ready.body) {
       result.hubId = ready.body.hub_id != null ? String(ready.body.hub_id) : undefined;
@@ -71,15 +98,29 @@ export async function runConnectionDiagnostics(): Promise<CompatResult> {
     result.healthStatus = health.body.status != null ? String(health.body.status) : undefined;
   }
 
-  // Optional product capabilities (compat hint)
-  const caps = await probe("/api/v1/product/capabilities");
+  // Product capabilities (auth when available) — also surfaces contract block
+  const caps = await probe("/api/v1/product/capabilities", { auth: Boolean(token()) });
   if (caps.status === 200 && caps.body) {
     result.apiProductVersion =
       caps.body.version != null ? String(caps.body.version) : undefined;
-  } else if (caps.status === 401 || caps.status === 403) {
-    warnings.push("capabilities endpoint requires auth — skipped version matrix");
+    const contract = caps.body.contract as Record<string, unknown> | undefined;
+    if (contract?.api_major && String(contract.api_major) !== "v1") {
+      errors.push(
+        actionableApiMessage("incompatible", `api_major=${String(contract.api_major)}`)
+      );
+    }
+  } else if (caps.status === 401) {
+    warnings.push(actionableApiMessage("unauthorized", "capabilities"));
+  } else if (caps.status === 403) {
+    warnings.push(actionableApiMessage("forbidden", "capabilities"));
+  } else if (caps.status === 429) {
+    warnings.push(actionableApiMessage("rate_limit", "capabilities"));
+  } else if (caps.status >= 500) {
+    errors.push(actionableApiMessage("server_error", `capabilities HTTP ${caps.status}`));
   } else if (caps.status === 404) {
     warnings.push("capabilities endpoint missing — older hub; proceed with caution");
+  } else if (caps.status !== 0) {
+    pushHttpDiag(caps.status, { errors, warnings });
   }
 
   const productEval = evaluateProductVersion(result.apiProductVersion);

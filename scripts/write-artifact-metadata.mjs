@@ -18,12 +18,16 @@ function parseUpstream() {
     const m = text.match(new RegExp(`^${k}=(.+)$`, "m"));
     return m ? m[1].trim() : null;
   };
+  const nodeLine = get("NODE_VERSION") || "";
+  const nodeMatch = nodeLine.match(/(\d+\.\d+\.\d+)/);
+  const electronLine = get("ELECTRON") || "";
+  const electronMatch = electronLine.match(/(\d+\.\d+\.\d+)/);
   return {
     repo: get("UPSTREAM_REPO"),
     tag: get("UPSTREAM_TAG"),
     sha: get("UPSTREAM_SHA"),
-    node: "22.20.0",
-    electron: get("ELECTRON") || "39.2.3",
+    node: nodeMatch ? nodeMatch[1] : "24.22.3",
+    electron: electronMatch ? electronMatch[1] : "43.8.13",
   };
 }
 
@@ -53,6 +57,7 @@ function walkFiles(dir, acc = []) {
 const platform = process.env.AIHUB_PLATFORM || `${process.platform}-${process.arch}`;
 const channel = process.env.AIHUB_CHANNEL || "preview";
 const unsigned = process.env.AIHUB_UNSIGNED !== "0";
+const artifactKind = process.env.AIHUB_ARTIFACT_KIND || "overlay-package";
 const outDir = join(root, "dist-artifacts", platform);
 mkdirSync(outDir, { recursive: true });
 
@@ -60,7 +65,13 @@ const upstream = parseUpstream();
 const extPkg = JSON.parse(readFileSync(join(root, "extensions/ai-hub/package.json"), "utf8"));
 const downstreamCommit = git("git rev-parse HEAD") || process.env.GITHUB_SHA || "unknown";
 const platforms = JSON.parse(readFileSync(join(root, "build/platforms.json"), "utf8"));
-const claimed = platforms.claimed.some((c) => c.id === platform);
+const desktopClaimed = (platforms.desktop_installers?.claimed || []).some((c) => c.id === platform || c === platform);
+const legacyClaimed = Array.isArray(platforms.claimed) && platforms.claimed.some((c) => (c.id || c) === platform);
+const overlayVerified = (platforms.overlay_packages?.ci_verified || []).some((c) => c.id === platform);
+const claimed =
+  artifactKind === "electron-installer"
+    ? desktopClaimed
+    : Boolean(legacyClaimed || overlayVerified);
 
 const artifactFiles = [];
 const staging = join(root, "dist-artifacts", "_staging");
@@ -102,13 +113,20 @@ const meta = {
   downstreamCommit,
   extensionVersion: extPkg.version,
   extensionPublisher: extPkg.publisher,
-  artifactKind: "overlay-package",
+  artifactKind,
+  disclaimer:
+    artifactKind === "overlay-package"
+      ? "Overlay package is NOT a desktop IDE installer."
+      : artifactKind === "electron-installer" && !claimed
+        ? "Electron installer preview — not claimed until clean VM smoke PASS."
+        : null,
   buildEnvironment: {
     runner_os: process.env.RUNNER_OS || process.platform,
     runner_arch: process.env.RUNNER_ARCH || process.arch,
     node: process.version,
     required_node: upstream.node,
     electron_pin: upstream.electron,
+    package_manager: "pnpm@12.26.0 (Code-OSS tree)",
     ci: Boolean(process.env.CI),
     github_run_id: process.env.GITHUB_RUN_ID || null,
     github_run_attempt: process.env.GITHUB_RUN_ATTEMPT || null,
@@ -118,7 +136,7 @@ const meta = {
     extension_package_lock_sha256: existsSync(join(root, "extensions/ai-hub/package-lock.json"))
       ? sha256File(join(root, "extensions/ai-hub/package-lock.json"))
       : null,
-    upstream_package_lock: ".cache/vscode/package-lock.json (fetched at build; not vendored)",
+    upstream_pnpm_lock: ".cache/vscode/pnpm-lock.yaml (fetched at build; not vendored)",
   },
   references,
   artifacts: artifactFiles,

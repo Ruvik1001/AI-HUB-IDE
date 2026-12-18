@@ -14,10 +14,69 @@
   const attachChip = document.getElementById("attachChip");
   const moreMenu = document.getElementById("moreMenu");
   const btnMore = document.getElementById("btnMore");
+  const contextBar = document.getElementById("contextBar");
+  const costBar = document.getElementById("costBar");
+  const timelineEl = document.getElementById("timeline");
   let activeId = null;
   let sending = false;
   let lastUserText = "";
   const toolEls = new Map();
+
+  function renderContextMeta(m) {
+    if (!contextBar) return;
+    const label = m.label || "";
+    if (!label) {
+      contextBar.hidden = true;
+      contextBar.textContent = "";
+      return;
+    }
+    contextBar.hidden = false;
+    contextBar.textContent =
+      "Context: " +
+      label +
+      (m.mode ? " · mode=" + m.mode : "") +
+      (m.model ? " · model=" + m.model : "") +
+      (m.agent ? " · agent=" + m.agent : "");
+  }
+
+  function renderCostMeta(m) {
+    if (!costBar) return;
+    const text = m.text || "";
+    if (!text) {
+      costBar.hidden = true;
+      costBar.textContent = "";
+      return;
+    }
+    costBar.hidden = false;
+    costBar.textContent = "Cost / usage: " + text;
+  }
+
+  function renderTimeline(steps) {
+    if (!timelineEl) return;
+    timelineEl.innerHTML = "";
+    if (!steps || !steps.length) {
+      timelineEl.hidden = true;
+      return;
+    }
+    timelineEl.hidden = false;
+    steps.forEach(function (s) {
+      const row = document.createElement("div");
+      row.className = "tl-step tl-" + (s.state || "pending");
+      row.setAttribute("role", "listitem");
+      row.innerHTML =
+        '<span class="tl-kind">' +
+        esc(s.kind || "step") +
+        "</span> " +
+        "<strong>" +
+        esc(s.title || "") +
+        "</strong>" +
+        (s.durationMs != null ? ' <span class="tl-dur">' + esc(String(s.durationMs)) + "ms</span>" : "") +
+        (s.detail
+          ? '<div class="tl-detail">' + esc(String(s.detail).slice(0, 280)) + "</div>"
+          : "");
+      timelineEl.appendChild(row);
+    });
+  }
 
   function closeMore() {
     if (!moreMenu || !btnMore) return;
@@ -469,6 +528,10 @@
     msgs.innerHTML = "";
     editsEl = null;
     toolEls.clear();
+    if (timelineEl) {
+      timelineEl.innerHTML = "";
+      timelineEl.hidden = true;
+    }
   }
 
   function renderChats(list, active) {
@@ -733,6 +796,15 @@
         break;
       case "attachment":
         renderAttachment(m);
+        break;
+      case "timeline":
+        renderTimeline(m.steps || []);
+        break;
+      case "contextMeta":
+        renderContextMeta(m);
+        break;
+      case "costMeta":
+        renderCostMeta(m);
         break;
     }
   });

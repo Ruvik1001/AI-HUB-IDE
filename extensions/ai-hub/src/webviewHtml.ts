@@ -87,16 +87,19 @@ export function buildWebviewHtml(
     <aside id="chats" aria-label="Conversations"></aside>
     <div class="main">
       <div id="title">AI Hub</div>
+      <div id="contextBar" class="meta-bar" role="status" aria-live="polite" hidden></div>
+      <div id="timeline" class="timeline" role="list" aria-label="Agent task timeline" hidden></div>
       <div id="msgs" role="log" aria-live="polite" aria-relevant="additions"></div>
+      <div id="costBar" class="meta-bar cost" role="status" aria-live="polite" hidden></div>
       <div class="composer">
         <div id="attachChip" class="attach-chip" hidden role="status"></div>
-        <label class="hint" for="input">Сообщение</label>
-        <textarea id="input" placeholder="Сообщение…  /chats  /new  /help" aria-label="Message input"></textarea>
+        <label class="hint" for="input">Message</label>
+        <textarea id="input" placeholder="Message…  /chats  /new  /help" aria-label="Message input"></textarea>
         <div class="row">
-          <button id="btnSend">Отправить</button>
-          <button id="btnStop" class="ghost" style="display:none" title="Прервать" aria-label="Stop">⏹ Стоп</button>
-          <button id="btnRetry" class="ghost" style="display:none" title="Повторить" aria-label="Retry">↻ Retry</button>
-          <span class="hint">Enter — отправить · Shift+Enter — строка</span>
+          <button id="btnSend">Send</button>
+          <button id="btnStop" class="ghost" style="display:none" title="Cancel" aria-label="Stop">⏹ Stop</button>
+          <button id="btnRetry" class="ghost" style="display:none" title="Retry" aria-label="Retry">↻ Retry</button>
+          <span class="hint">Enter send · Shift+Enter newline</span>
         </div>
         <div id="status" role="status"></div>
       </div>

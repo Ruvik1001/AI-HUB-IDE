@@ -13,6 +13,7 @@ import {
 import { parseInbound, sanitizeOutboundText } from "./messages";
 import { pathLooksSensitive } from "./paths";
 import { handleSlash } from "./slashCommands";
+import { formatCostFooter, timelineFromToolTrace } from "./taskTimeline";
 import { buildWebviewHtml } from "./webviewHtml";
 
 function workspaceRoot(): string | undefined {
@@ -67,6 +68,11 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
     void vscode.commands.executeCommand("aihub.chatView.focus");
   }
 
+  /** Public entry for inline actions / wizard-driven prompts. */
+  async sendText(text: string): Promise<void> {
+    await this.send(text);
+  }
+
   post(payload: Record<string, unknown>) {
     const next = { ...payload };
     if (typeof next.text === "string") next.text = sanitizeOutboundText(next.text);
@@ -80,8 +86,12 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
     if (!token()) {
       this.post({
         type: "status",
-        text: "Нет сессии: Command Palette → «AI Hub: Login» (apiUrl в Settings).",
+        text: "No session — run «AI Hub: Setup Wizard» or «AI Hub: Login» (apiUrl in Settings).",
         error: true,
+      });
+      this.post({
+        type: "system",
+        text: "First run: Setup Wizard checks URL, TLS/reachability, sign-in, capabilities, and workspace attach.",
       });
       return;
     }
@@ -710,14 +720,38 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
     const signal = this.chatAbort.signal;
     markBridgeBusy();
     this.post({ type: "user", content: text });
+    const contextLabel = selection
+      ? `${filePath || "selection"} · ${Math.min(selection.length, 4000)} chars (explicit selection)`
+      : filePath
+        ? `${filePath} · no selection`
+        : "no editor context";
+    this.post({
+      type: "contextMeta",
+      label: contextLabel,
+      mode,
+      model: modelPref,
+      agent: agentId || "auto",
+    });
     if (selection) {
       this.post({
         type: "system",
-        text: `📎 Context: ${filePath || "selection"} · ${Math.min(selection.length, 4000)} chars`,
+        text: `📎 Context (user-visible): ${contextLabel}`,
       });
     }
-    this.post({ type: "status", text: "Думаю…", busy: true });
+    this.post({ type: "status", text: "Thinking…", busy: true });
     this.post({ type: "busy", busy: true });
+    this.post({
+      type: "timeline",
+      steps: [
+        {
+          id: "plan",
+          kind: "plan",
+          title: "Plan",
+          detail: `mode=${mode} · waiting for Hub`,
+          state: "running",
+        },
+      ],
+    });
     try {
       const data = await api(
         "POST",
@@ -746,14 +780,18 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
         .trim();
       if (!reply) {
         reply =
-          "Модель попыталась вызвать инструмент, но ответ пришёл как текст. " +
-          "Включи Mode=Agent, нажми «AI Hub: Start PC Bridge», повтори.";
+          "The model attempted a tool call as plain text. Switch Mode=Agent, run «AI Hub: Start PC Bridge», retry.";
       }
       const reasoning = String(data.reasoning || "").trim();
       if (reasoning) {
         this.post({ type: "trace", kind: "reasoning", text: reasoning.slice(0, 8000) });
       }
       const trace = Array.isArray(data.tool_trace) ? data.tool_trace : [];
+      const timeline = timelineFromToolTrace(trace, {
+        plan: reasoning || `mode=${mode}`,
+        summary: reply.slice(0, 400),
+      });
+      this.post({ type: "timeline", steps: timeline });
       for (let ti = 0; ti < trace.length; ti++) {
         const step = trace[ti];
         if (!step || typeof step !== "object") continue;
@@ -779,7 +817,10 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
       }
       this.pendingAttachment = undefined;
       this.post({ type: "attachment", clear: true });
-      const footer = data.usage_footer ? String(data.usage_footer) : "";
+      const footer = formatCostFooter(
+        data.usage_footer ? String(data.usage_footer) : undefined,
+        data.tier
+      );
       this.post({
         type: "assistant",
         content: reply,
@@ -787,6 +828,9 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
         tier: data.tier,
         conversationId: data.conversation_id ? String(data.conversation_id) : null,
       });
+      if (footer) {
+        this.post({ type: "costMeta", text: footer });
+      }
       this.postPendingEdits();
       const suggested = String(data.suggested_mode || "").trim();
       if (suggested && suggested !== mode) {
@@ -801,10 +845,21 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
       this.post({ type: "status", text: "", busy: false });
     } catch (err: any) {
       if (signal.aborted || err?.name === "AbortError") {
-        this.post({ type: "system", text: "⏹ Прервано" });
+        this.post({
+          type: "timeline",
+          steps: timelineFromToolTrace([], { error: "Cancelled by user" }),
+        });
+        this.post({ type: "system", text: "⏹ Cancelled" });
         this.post({ type: "status", text: "", busy: false });
       } else {
-        this.post({ type: "status", text: String(err?.message || err), error: true, busy: false });
+        const msg = String(err?.message || err);
+        this.post({ type: "timeline", steps: timelineFromToolTrace([], { error: msg }) });
+        this.post({
+          type: "status",
+          text: `${msg} — try Connection Diagnostics or Setup Wizard`,
+          error: true,
+          busy: false,
+        });
       }
     } finally {
       this.busy = false;

@@ -6,7 +6,7 @@ STATUS="$ROOT/build-metadata/BUILD_STATUS.md"
 mkdir -p "$ROOT/build-metadata"
 [[ -d "$CACHE" ]] || { echo "fetch-upstream first"; exit 1; }
 NODE_V="$(node -v)"
-echo "Host Node: $NODE_V (want 22.20.0)"
+echo "Host Node: $NODE_V (want 24.22.3 per .nvmrc / UPSTREAM)"
 cd "$CACHE"
 [[ -d node_modules ]] || npm ci
 set +e

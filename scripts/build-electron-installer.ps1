@@ -1,0 +1,122 @@
+﻿# Build Windows x64 Electron installer from pinned Code-OSS + product overlay.
+# Does NOT elevate to admin. Without Authenticode secrets → unsigned-preview.
+$ErrorActionPreference = "Stop"
+$Root = Split-Path -Parent $PSScriptRoot
+$Cache = Join-Path $Root ".cache\vscode"
+$Out = Join-Path $Root "dist-artifacts\windows-x64-installer"
+$MetaDir = Join-Path $Root "build-metadata"
+$PortableNode = Join-Path $Root ".cache\node-v24.22.3-win-x64"
+$Log = Join-Path $MetaDir "electron-installer-windows.log"
+
+New-Item -ItemType Directory -Force -Path $Out, $MetaDir | Out-Null
+if (Test-Path $PortableNode) {
+  $env:Path = "$PortableNode;" + $env:Path
+}
+
+$want = "v24.22.3"
+$have = (node -v)
+if ($have -ne $want) {
+  Write-Warning "Node $have != required $want — refusing Electron installer build"
+  @"
+# Electron installer status
+- when: $((Get-Date).ToUniversalTime().ToString('o'))
+- platform: windows-x64
+- success: false
+- reason: node_mismatch have=$have want=$want
+"@ | Set-Content (Join-Path $MetaDir "ELECTRON_INSTALLER_STATUS.md") -Encoding utf8
+  exit 2
+}
+
+if (-not (Test-Path $Cache)) { & "$Root\scripts\fetch-upstream.ps1" }
+& "$Root\scripts\apply-product.ps1"
+& "$Root\scripts\bundle-extension.ps1"
+
+$prod = Get-Content (Join-Path $Cache "product.json") -Raw
+if ($prod -match "marketplace\.visualstudio\.com") { throw "Marketplace URL leaked into product.json" }
+if ($prod -notmatch "AI-HUB IDE") { throw "Branding missing" }
+
+Push-Location $Cache
+try {
+  corepack enable | Out-Null
+  corepack prepare pnpm@12.26.0 --activate | Out-Null
+  if (-not (Test-Path "node_modules")) {
+    Write-Host "pnpm install --frozen-lockfile (long)…"
+    pnpm install --frozen-lockfile 2>&1 | Tee-Object -FilePath $Log
+    if ($LASTEXITCODE -ne 0) { throw "pnpm install failed — see $Log" }
+  }
+  # Upstream packaging task names evolve; resolve then run.
+  $tasks = pnpm run gulp --tasks-simple 2>&1 | Out-String
+  $candidate = @(
+    "vscode-win32-x64-user-setup",
+    "vscode-win32-x64-system-setup",
+    "vscode-win32-x64-min",
+    "vscode-win32-x64"
+  ) | Where-Object { $tasks -match [regex]::Escape($_) } | Select-Object -First 1
+  if (-not $candidate) {
+    throw "No win32-x64 gulp packaging task found. Dump saved to log."
+  }
+  Write-Host "Running gulp $candidate …"
+  pnpm run gulp $candidate 2>&1 | Tee-Object -FilePath $Log -Append
+  if ($LASTEXITCODE -ne 0) { throw "gulp $candidate failed — see $Log" }
+} finally {
+  Pop-Location
+}
+
+# Collect setup artifacts (Inno output locations vary by gulp task)
+$patterns = @(
+  (Join-Path $Cache ".build\win32-x64\**\*.exe"),
+  (Join-Path $Cache "VSCode-win32-x64\**\*.exe"),
+  (Join-Path $Root ".build\win32-x64\**\*.exe")
+)
+$found = @()
+foreach ($p in $patterns) {
+  $found += Get-ChildItem -Path $p -ErrorAction SilentlyContinue
+}
+$found = $found | Sort-Object FullName -Unique
+if (-not $found -or $found.Count -eq 0) {
+  @"
+# Electron installer status
+- when: $((Get-Date).ToUniversalTime().ToString('o'))
+- platform: windows-x64
+- success: false
+- reason: no_exe_artifact_after_gulp
+- log: $Log
+"@ | Set-Content (Join-Path $MetaDir "ELECTRON_INSTALLER_STATUS.md") -Encoding utf8
+  throw "Gulp finished but no .exe installer found — see $Log"
+}
+
+foreach ($f in $found) {
+  Copy-Item $f.FullName -Destination $Out -Force
+}
+
+$unsigned = -not $env:WINDOWS_CERT_PFX
+if (-not $unsigned -and (Test-Path $env:WINDOWS_CERT_PFX)) {
+  & "$Root\scripts\sign-windows-authenticode.ps1" -SearchDir $Out
+} else {
+  Write-Host "UNSIGNED PREVIEW — no WINDOWS_CERT_PFX; labeling artifacts"
+  "unsigned-preview" | Set-Content (Join-Path $Out "UNSIGNED_PREVIEW.txt") -Encoding utf8
+}
+
+$env:AIHUB_PLATFORM = "windows-x64-installer"
+$env:AIHUB_CHANNEL = $(if ($env:AIHUB_CHANNEL) { $env:AIHUB_CHANNEL } else { "preview" })
+$env:AIHUB_UNSIGNED = $(if ($unsigned) { "1" } else { "0" })
+$env:AIHUB_ARTIFACT_KIND = "electron-installer"
+New-Item -ItemType Directory -Force -Path (Join-Path $Root "dist-artifacts\_staging") | Out-Null
+Copy-Item (Join-Path $Root "product\product.json") (Join-Path $Root "dist-artifacts\_staging\") -Force
+Copy-Item (Join-Path $Root "ThirdPartyNotices.txt") (Join-Path $Root "dist-artifacts\_staging\") -Force
+Get-ChildItem $Out -Filter *.exe | ForEach-Object {
+  Copy-Item $_.FullName (Join-Path $Root "dist-artifacts\_staging\") -Force
+}
+node "$Root\scripts\write-artifact-metadata.mjs"
+
+@"
+# Electron installer status
+- when: $((Get-Date).ToUniversalTime().ToString('o'))
+- platform: windows-x64
+- success: true
+- unsigned: $unsigned
+- artifacts: $(($found | ForEach-Object { $_.Name }) -join ', ')
+- claim: NOT claimed until clean VM install/launch/update/uninstall smoke
+"@ | Set-Content (Join-Path $MetaDir "ELECTRON_INSTALLER_STATUS.md") -Encoding utf8
+
+Write-Host "Installer artifacts in $Out (unsigned=$unsigned)"

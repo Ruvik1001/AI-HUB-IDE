@@ -10,6 +10,10 @@
       "sha256": "ad3cd3fa1013d4667754be98c38cb59ab808be1c6ab1e64bc3f6197561db09a9"
     },
     {
+      "path": "CHANGELOG.ru.md",
+      "sha256": "5a82c5691e38d8c148fa9f6e5a1d67a79445200f33e59be52f0e87cf60de65af"
+    },
+    {
       "path": "media/aihub.svg",
       "sha256": "381a1b70d3ac3464467f89775f738742addbd0657e27f0b61acb35e6585f4147"
     },
@@ -34,8 +38,16 @@
       "sha256": "e46f245fcbd0d9db962155f382262b711d6c7a42e365c6ba3134133b6756ffa8"
     },
     {
+      "path": "README.ru.md",
+      "sha256": "5eb00a881d33cf432d81a2c25fb2a52e1ec999e3990c1b52cbb336c33f958cdc"
+    },
+    {
       "path": "src/api.ts",
       "sha256": "9dd32c08fe1dbbdde1194d65c3875d7317b5c70422bb9c8ca04e9ebbebdd4b85"
+    },
+    {
+      "path": "src/apiMatrixPure.ts",
+      "sha256": "106561c3f7a61b0b7803d163d7ad7e76d6f0c3b8fbbb9288440b2f28b083736f"
     },
     {
       "path": "src/applyPatch.ts",
@@ -63,7 +75,7 @@
     },
     {
       "path": "src/connection.ts",
-      "sha256": "ed543e7181ed5937cd4f8ec14609139e27afb86a7a043880c848f3d1ce7d9b94"
+      "sha256": "a5cdf0b614a5d733d4903ac6b6be2456bd6afd19c249630f9efe842fc3f301ef"
     },
     {
       "path": "src/connectionFormat.ts",
@@ -116,6 +128,10 @@
     {
       "path": "src/webviewHtml.ts",
       "sha256": "7387a8666171dcc678dda1a0d2cd86edabf10ce895feab4d8b4b4d99d16c1a78"
+    },
+    {
+      "path": "test/apiMatrix.test.ts",
+      "sha256": "65b09d6659d27e8fb520ba825c7868c229ebb523632a22da6efc3f2ccdb863e2"
     },
     {
       "path": "test/compat.test.ts",

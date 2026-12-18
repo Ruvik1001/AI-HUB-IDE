@@ -1,0 +1,20 @@
+name: Feature request
+description: Product idea for overlay or extension
+title: "[feat]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: "Check docs/platform-support.md and docs/features honesty on the Platform before requesting GA claims."

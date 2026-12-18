@@ -1,0 +1,34 @@
+name: Bug report
+description: Overlay, extension, build, or update defect
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Extension version, UPSTREAM tag/SHA, OS
+      placeholder: "0.5.4 / 1.151.0 / win32-x64"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: dropdown
+    id: claimed
+    attributes:
+      label: Using a claimed desktop installer?
+      options:
+        - "No — overlay / extension only"
+        - "Yes — platform is in desktop_installers.claimed"
+    validations:
+      required: true

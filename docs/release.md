@@ -2,11 +2,11 @@
 
 ## Channels
 
-See [`channels/README.md`](../channels/README.md).
+See [`channels/README.md`](../channels/README.md) and [`update-trust.md`](update-trust.md).
 
 | Channel | When to use |
 |---------|-------------|
-| `stable` | Signed manifests only; claimed platforms; smoke green |
+| `stable` | Signed manifests only; claimed platforms; smoke green; `promote-stable.mjs` |
 | `preview` | Default CI artifacts; may be `unsigned: true` without signing secrets |
 | `nightly` | Optional scheduled builds; no SLA |
 
@@ -29,7 +29,7 @@ Produced by `scripts/write-artifact-metadata.mjs` under `dist-artifacts/<platfor
 3. Without credentials, workflows emit **`unsigned-preview` only** and must not publish to `channels/stable.json`.
 4. **SBOM** — `build-metadata/extension-sbom.cdx.json` (+ release workflow upload).
 5. **Provenance** — GitHub Actions `actions/attest-build-provenance` on release when permissions allow; otherwise document `GITHUB_RUN_ID` in metadata as the audit trail.
-6. **Code signing / notarization** (OS installers) — **not configured**. Electron installers are not claimed; when credentials exist, add Apple notarization / Authenticode steps before promoting stable installers.
+6. **OS code signing** — Windows Authenticode (`WINDOWS_CERT_PFX`), Linux GPG (`LINUX_GPG_PRIVATE_KEY`), macOS Developer ID + notary (future). Scripts: `sign-windows-authenticode.ps1`, `sign-linux-artifact.sh`. Without secrets → **`unsigned-preview` only**. Desktop installers stay **unclaimed** until clean VM smoke (`desktop-distribution.md`).
 
 ### Unsigned preview limitations
 
@@ -63,12 +63,15 @@ Implemented in `scripts/lib/update-manifest.mjs` (CI-tested):
 5. Sign manifest → append to `channels/<channel>.json`.
 6. Tag `ide-vX.Y.Z+oss.<UPSTREAM_TAG>`.
 
-## Upgrade test matrix (required before expanding claims)
+## Upgrade test matrix (required before expanding **desktop installer** claims)
 
-- Fresh install of overlay package
+- Fresh install of **Electron installer** on clean VM (not overlay ZIP)
 - Upgrade from previous stable (settings/extensions/workspaces preserved under `dataFolderName` `.aihub-ide`)
 - Connect to self-hosted AI-HUB Server (`docs/api-matrix.md`)
 - Incompatible API → actionable message
 - Tampered signature rejected
 - Wrong channel cannot promote to stable
+- Downgrade refusal + uninstall + data preservation
 - Extension update origin = Open VSX / bundled allowlist only
+
+Checklist: `scripts/smoke-installer-checklist.md`. Report: `docs/releases/RELEASE_TEST_REPORT_TEMPLATE.md`.

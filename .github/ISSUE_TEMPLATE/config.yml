@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/Ruvik1001/AI-HUB-IDE/security/advisories/new
+    about: Private advisory — see SECURITY.md. Do not post exploit detail publicly.
+  - name: Support policy (no SLA)
+    url: https://github.com/Ruvik1001/AI-HUB-IDE/blob/main/docs/community/SUPPORT.md
+    about: Community support only — no commercial SLA.
+  - name: Platform (Hub) issues
+    url: https://github.com/Ruvik1001/AI-HUB/issues
+    about: API / worker / deploy bugs belong on the Platform repository.

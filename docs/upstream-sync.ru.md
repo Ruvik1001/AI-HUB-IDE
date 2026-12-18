@@ -12,11 +12,13 @@ git remote -v
 
 ## Cadence
 
+Политика: [`upstream-cadence.ru.md`](upstream-cadence.ru.md) / [`upstream-cadence.md`](upstream-cadence.md).
+
 | Track | Trigger | Branch | Goal |
 |-------|---------|--------|------|
-| Planned | Manual / monthly | `sync/oss-<tag>` | Новый upstream stable tag |
-| Security | Advisory / critical CVE | `sync/security-<date>` | Ускоренный путь (см. ниже) |
-| Nightly check | Schedule | report-only | Обнаружить новые теги; без auto-merge |
+| Planned | Manual / monthly (≤14д после нового stable) | `sync/oss-<tag>` | Новый upstream stable tag |
+| Security | Advisory / critical CVE (цель ≤72ч) | `sync/security-<date>` | Ускоренный путь (см. ниже) |
+| Weekly probe | Schedule | report-only | Обнаружить новые теги; без auto-merge |
 
 ## Planned sync procedure
 

@@ -30,8 +30,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Full upstream license: https://github.com/microsoft/vscode/blob/main/LICENSE.txt
-Pinned commit: see UPSTREAM file in this repository.
+Full upstream license: https://github.com/microsoft/vscode/blob/b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97/LICENSE.txt
+Pinned tag/commit (authoritative): see UPSTREAM — tag 1.151.0 / SHA b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97
+Electron/Chromium and other native notices: append from a full Code - OSS compile of that SHA only; do not invent.
 
 =============================================================================
 AI-HUB extension (ai-hub.ai-hub)

@@ -8,7 +8,7 @@ New-Item -ItemType Directory -Force -Path (Split-Path $Status) | Out-Null
 if (-not (Test-Path $Cache)) { throw "Run fetch-upstream.ps1 first" }
 
 $node = (node -v)
-Write-Host "Host Node: $node (upstream .nvmrc wants 22.20.0)"
+Write-Host "Host Node: $node (upstream .nvmrc wants 24.22.3)"
 
 Push-Location $Cache
 try {

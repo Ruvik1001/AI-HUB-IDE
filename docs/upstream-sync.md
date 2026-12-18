@@ -12,11 +12,13 @@ This repository **does not** vendor the full Code-OSS tree. Sync = bump pin → 
 
 ## Cadence
 
+Authoritative policy: [`upstream-cadence.md`](upstream-cadence.md).
+
 | Track | Trigger | Branch | Goal |
 |-------|---------|--------|------|
-| Planned | Manual / monthly | `sync/oss-<tag>` | New upstream stable tag |
-| Security | Advisory / critical CVE | `sync/security-<date>` | Accelerated path (see below) |
-| Nightly check | Schedule | report-only | Detect new tags; no auto-merge |
+| Planned | Manual / monthly (≤14d after new stable) | `sync/oss-<tag>` | New upstream stable tag |
+| Security | Advisory / critical CVE (≤72h target) | `sync/security-<date>` | Accelerated path (see below) |
+| Weekly probe | Schedule | report-only | Detect new tags; no auto-merge |
 
 ## Planned sync procedure
 
