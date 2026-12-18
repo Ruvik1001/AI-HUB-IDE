@@ -4,11 +4,12 @@
 
 Всегда собирайте против SHA из [`UPSTREAM`](../UPSTREAM). Никогда не используйте «latest main» без обновления pin.
 
-## Требования к хосту (из upstream 1.107.1)
+## Требования к хосту (из upstream 1.151.0)
 
 | Tool | Required |
 |------|----------|
-| Node | **22.20.0** (`.nvmrc`) |
+| Node | **24.22.3** (`.nvmrc`) |
+| Полное дерево Code-OSS | **pnpm@12.26.0** |
 | npm | В комплекте с Node |
 | Python / native build tools | Как требует Electron/`node-gyp` на вашей ОС |
 | Disk / RAM | Upstream рекомендует щедрые ресурсы (Dev Container: ≥4 cores, 6–8 GB RAM) |
@@ -43,10 +44,10 @@ cd D:\Project\AI-HUB-COMPONENTS\AI-HUB-IDE
 
 | Platform | Status |
 |----------|--------|
-| Linux x64 / Windows x64 **overlay-package** | **Claimed** — чистый CI smoke (`overlay-build` workflow) |
-| Electron IDE installers | **Not claimed** — только unsigned preview, когда есть credentials/build |
-| macOS / ARM | **Not claimed** |
-| Signed stable installers | **Not produced** (нет credentials для подписи) |
+| Linux x64 / Windows x64 **overlay-package** | Только CI/dev packaging — **не** desktop IDE install |
+| Electron IDE installers (win/linux x64) | Pipeline готов — **не claimed** без clean VM smoke |
+| macOS / ARM | **Unsupported** |
+| Signed stable installers | Нужны signing secrets + smoke — здесь **не produced** |
 
 ## Releases & updates
 

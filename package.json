@@ -3,7 +3,7 @@
   "private": true,
   "description": "AI-HUB IDE Code-OSS overlay — scripts and CI (not the full vscode tree)",
   "engines": {
-    "node": "22.20.0"
+    "node": "24.22.3"
   },
   "scripts": {
     "test:update": "node --test scripts/test/update-and-channels.test.mjs",

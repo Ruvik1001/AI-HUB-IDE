@@ -1,6 +1,6 @@
 # Gap analysis: Code-OSS vs AI-HUB IDE needs
 
-| Capability | Code-OSS 1.107.1 | AI-HUB need | Plan |
+| Capability | Code-OSS 1.151.0 | AI-HUB need | Plan |
 |------------|------------------|-------------|---------|
 | MIT editor core | Yes | Yes | Fetch pinned SHA |
 | Microsoft branding / Marketplace | Not in OSS defaults; present in VS Code product | Must avoid | Custom `product.json`; no Marketplace URL |

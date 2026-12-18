@@ -69,6 +69,27 @@ export async function clearTokens(): Promise<void> {
   await cfg().update("token", "", vscode.ConfigurationTarget.Global);
 }
 
+/** Best-effort server revoke then wipe SecretStorage (never log tokens). */
+export async function logoutAndRevoke(): Promise<void> {
+  const access = token();
+  const refresh = cachedRefresh;
+  try {
+    if (access && refresh) {
+      await fetch(`${apiUrl()}/api/v1/auth/logout`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${access}`,
+        },
+        body: JSON.stringify({ refresh_token: refresh }),
+      });
+    }
+  } catch {
+    // Local clear still required even if Hub unreachable
+  }
+  await clearTokens();
+}
+
 export function ensureToken(): boolean {
   if (token()) return true;
   void vscode.window

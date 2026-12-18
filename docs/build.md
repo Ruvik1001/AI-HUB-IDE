@@ -4,12 +4,13 @@
 
 Always build against the SHA in [`UPSTREAM`](../UPSTREAM). Never “latest main” without updating the pin.
 
-## Host requirements (from upstream 1.107.1)
+## Host requirements (from upstream 1.151.0)
 
 | Tool | Required |
 |------|----------|
-| Node | **22.20.0** (`.nvmrc`) |
-| npm | Bundled with Node |
+| Node | **24.22.3** (`.nvmrc`) |
+| Full Code-OSS tree | **pnpm@12.26.0** (upstream `packageManager`) |
+| Overlay / extension scripts | npm is fine for `extensions/ai-hub` |
 | Python / native build tools | As required by Electron/`node-gyp` on your OS |
 | Disk / RAM | Upstream recommends generous resources (Dev Container: ≥4 cores, 6–8 GB RAM) |
 
@@ -39,14 +40,14 @@ Artifacts and digests land in `build-metadata/` (gitignored binaries; metadata J
 
 ## Platform claim policy
 
-See [`docs/platform-support.md`](platform-support.md) and [`build/platforms.json`](../build/platforms.json).
+See [`docs/platform-support.md`](platform-support.md), [`desktop-distribution.md`](desktop-distribution.md), and [`build/platforms.json`](../build/platforms.json).
 
 | Platform | Status |
 |----------|--------|
-| Linux x64 / Windows x64 **overlay-package** | **Claimed** — clean CI smoke (`overlay-build` workflow) |
-| Electron IDE installers | **Not claimed** — unsigned preview only when credentials/build exist |
-| macOS / ARM | **Not claimed** |
-| Signed stable installers | **Not produced** (no signing credentials) |
+| Linux x64 / Windows x64 **overlay-package** | CI-verified packaging only — **not** a desktop IDE install |
+| Electron IDE installers (win/linux x64) | **Pipeline ready** (`electron-installer` workflow) — **not claimed** until clean VM smoke |
+| macOS / ARM | **Unsupported** |
+| Signed stable installers | Require OS signing secrets + claimed smoke — **not produced** here |
 
 ## Releases & updates
 

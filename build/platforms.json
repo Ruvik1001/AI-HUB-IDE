@@ -1,51 +1,96 @@
 {
-  "$schema_comment": "Only platforms listed under claimed[] may be advertised. Expand after clean CI + smoke.",
+  "$schema_comment": "Honest claims only. Overlay ≠ desktop IDE install. Expand desktop_installers.claimed only after clean VM smoke.",
   "policy": "honest-claims-only",
   "upstream_pin_file": "UPSTREAM",
-  "claimed": [
-    {
-      "id": "linux-x64",
-      "os": "linux",
-      "arch": "x64",
-      "artifact_kind": "overlay-package",
-      "ci_runner": "ubuntu-latest",
-      "electron_installer": false,
-      "signing": "unsigned-preview-until-credentials",
-      "smoke": "scripts/ci-smoke-overlay.sh",
-      "notes": "CI verifies fetch-upstream + product overlay + extension bundle + metadata. Full Electron installer is not claimed."
+  "overlay_packages": {
+    "note": "CI/developer packaging of product.json + extension — NOT a user desktop IDE installer.",
+    "ci_verified": [
+      {
+        "id": "linux-x64",
+        "os": "linux",
+        "arch": "x64",
+        "artifact_kind": "overlay-package",
+        "ci_runner": "ubuntu-latest",
+        "electron_installer": false,
+        "smoke": "scripts/ci-smoke-overlay.sh"
+      },
+      {
+        "id": "windows-x64",
+        "os": "windows",
+        "arch": "x64",
+        "artifact_kind": "overlay-package",
+        "ci_runner": "windows-latest",
+        "electron_installer": false,
+        "smoke": "scripts/ci-smoke-overlay.ps1"
+      }
+    ]
+  },
+  "desktop_installers": {
+    "formats": {
+      "windows-x64": ["innosetup-exe"],
+      "linux-x64": ["tar.gz", "deb", "rpm"],
+      "darwin": ["zip", "dmg"],
+      "not_used": ["AppImage", "Flatpak", "MSIX"]
     },
-    {
-      "id": "windows-x64",
-      "os": "windows",
-      "arch": "x64",
-      "artifact_kind": "overlay-package",
-      "ci_runner": "windows-latest",
-      "electron_installer": false,
-      "signing": "unsigned-preview-until-credentials",
-      "smoke": "scripts/ci-smoke-overlay.ps1",
-      "notes": "Same overlay package claims as linux-x64. Local Electron compile historically blocked by Node pin mismatch — do not advertise IDE .exe until BUILD_STATUS success."
-    }
-  ],
+    "pipeline_ready": [
+      {
+        "id": "windows-x64-installer",
+        "os": "windows",
+        "arch": "x64",
+        "artifact_kind": "electron-installer",
+        "ci_runner": "windows-latest",
+        "build": "scripts/build-electron-installer.ps1",
+        "signing": "Authenticode when WINDOWS_CERT_PFX present; else unsigned-preview",
+        "libc_runtime": "n/a (Windows)",
+        "electron": "from UPSTREAM ELECTRON target",
+        "claimed": false
+      },
+      {
+        "id": "linux-x64-installer",
+        "os": "linux",
+        "arch": "x64",
+        "artifact_kind": "electron-installer",
+        "ci_runner": "ubuntu-latest",
+        "build": "scripts/build-electron-installer.sh",
+        "signing": "GPG when LINUX_GPG_PRIVATE_KEY present; else unsigned-preview",
+        "libc_runtime": "glibc via upstream sysroot for pinned SHA",
+        "electron": "from UPSTREAM ELECTRON target",
+        "claimed": false
+      }
+    ],
+    "claimed": [],
+    "unsupported": [
+      {
+        "id": "darwin-x64",
+        "reason": "No notarization credentials + no clean VM smoke"
+      },
+      {
+        "id": "darwin-arm64",
+        "reason": "No notarization credentials + no clean VM smoke"
+      },
+      {
+        "id": "linux-arm64",
+        "reason": "No continuous arm runner smoke"
+      },
+      {
+        "id": "windows-arm64",
+        "reason": "No continuous arm runner smoke"
+      }
+    ]
+  },
+  "claimed": [],
   "not_claimed": [
     {
-      "id": "darwin-x64",
-      "reason": "No clean CI/smoke yet"
+      "id": "electron-installer-windows-x64",
+      "reason": "Pipeline ready; clean VM install/launch/update/uninstall smoke NOT RUN"
     },
     {
-      "id": "darwin-arm64",
-      "reason": "No clean CI/smoke yet; notarization credentials absent"
+      "id": "electron-installer-linux-x64",
+      "reason": "Pipeline ready; clean VM smoke NOT RUN"
     },
     {
-      "id": "linux-arm64",
-      "reason": "No clean CI/smoke yet"
-    },
-    {
-      "id": "windows-arm64",
-      "reason": "No clean CI/smoke yet"
-    },
-    {
-      "id": "electron-installer-*",
-      "reason": "Unsigned preview only via workflow_dispatch; never advertised as stable without signing + smoke"
+      "id": "overlay-as-ide-install",
+      "reason": "Overlay package must not be marketed as desktop IDE installer"
     }
   ],
   "channels_allowed_for_claimed_artifacts": ["preview", "nightly", "stable"],
@@ -53,6 +98,7 @@
     "signed_manifest": true,
     "signing_credentials": true,
     "smoke_green": true,
-    "electron_installer": false
+    "electron_installer": true,
+    "os_code_signing_or_explicit_unsigned_ban": true
   }
 }

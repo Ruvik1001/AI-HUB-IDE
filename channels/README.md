@@ -2,19 +2,22 @@
 
 | Channel | Guarantees | Signing |
 |---------|------------|---------|
-| `stable` | Claimed platforms only; no silent channel promotion; anti-downgrade; API matrix checked | **Required** (Ed25519 manifest signature) |
-| `preview` | May include unproven packaging; still integrity-checked when signed; may be marked `unsigned-preview` | Preferred; unsigned allowed only with explicit `unsigned: true` |
-| `nightly` | Best-effort; no SLA; may break | Optional |
+| `stable` | Claimed platforms only; no silent channel promotion; anti-downgrade; Hub API matrix; clean smoke | **Required** (Ed25519 + keyId) |
+| `preview` | May include unproven packaging; integrity when signed; may be `unsigned-preview` | Preferred; unsigned only with `unsigned: true` |
+| `nightly` | Best-effort; no SLA | Optional |
+
+Authoritative trust model: [`docs/update-trust.md`](../docs/update-trust.md).
 
 ## Rules
 
-1. A client on `preview` or `nightly` **must not** install a `stable` package unless the user explicitly switches channel (no silent promote).
-2. Downgrade / replay of an older `version` or reused `releaseId` is rejected unless `adminOverride: true` is set by enterprise policy.
-3. Package SHA-256 in the manifest must match the downloaded artifact before install.
-4. Extension gallery updates remain Open VSX / allowlist — see `docs/extensions.md`.
+1. No silent promotion across channels.
+2. Downgrade / `releaseId` replay rejected unless enterprise `adminOverride`.
+3. SHA-256 of artifact must match before extract/install.
+4. Expiry (`expiresAt`) enforced.
+5. Safe extract + atomic swap + rollback to last known good.
+6. Extension gallery remains Open VSX — see `docs/extensions.md`.
 
 ## Keys
 
-- Public verification key: `channels/update-public-key.pem` (committed).
-- Private signing key: GitHub Actions secret `UPDATE_SIGNING_KEY_PEM` (never committed).
-- Without the private key, release workflow may only emit **`unsigned-preview`** artifacts and must set `"unsigned": true`.
+- Public: `channels/update-public-key.pem` (keyId `aihub-ide-update-1`)
+- Private: Actions secret `UPDATE_SIGNING_KEY_PEM` (never committed; `*.pem.local` gitignored)

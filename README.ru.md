@@ -2,7 +2,9 @@
 
 **Downstream Code - OSS** для платформы [AI-HUB](https://github.com/Ruvik1001/AI-HUB).
 
-Этот репозиторий — **overlay**: продуктовый брендинг, скрипты sync/build, документация и first-party расширение **AI-HUB**. Полное дерево `microsoft/vscode` в git **не** вендорится. Upstream загружается при сборке в `.cache/vscode` по SHA, зафиксированному в [`UPSTREAM`](UPSTREAM).
+Этот репозиторий — **downstream Code-OSS**: брендинг, скрипты, документация, расширение **AI-HUB** и pipeline Electron-installer. Полное дерево `microsoft/vscode` в git **не** вендорится. Upstream загружается в `.cache/vscode` по SHA из [`UPSTREAM`](UPSTREAM).
+
+**Overlay CI ≠ установщик desktop IDE.** Пользовательская установка — только после артефактов `build-electron-installer.*` и записи в `desktop_installers.claimed`. См. [`docs/install-guide.ru.md`](docs/install-guide.ru.md).
 
 **Локальная раскладка:** сосед платформенного репозитория в `AI-HUB-COMPONENTS/`:
 
@@ -20,6 +22,10 @@ AI-HUB-COMPONENTS/
 | `origin` | https://github.com/Ruvik1001/AI-HUB-IDE.git |
 | `upstream` | https://github.com/microsoft/vscode.git |
 
+## Для кого
+
+Контрибьюторы Code-OSS downstream + операторы pilot. **Не** Microsoft VS Code / Marketplace. Без коммерческого SLA ([docs/community/SUPPORT.ru.md](docs/community/SUPPORT.ru.md)).
+
 ## Non-goals
 
 - Без брендинга Microsoft VS Code, Marketplace и проприетарных бинарников
@@ -28,9 +34,9 @@ AI-HUB-COMPONENTS/
 
 ## Быстрый старт (для разработчиков)
 
-1. Прочитать [`docs/adr/ADR-001-downstream-strategy.md`](docs/adr/ADR-001-downstream-strategy.md)
-2. Закрепить pin в [`UPSTREAM`](UPSTREAM) (сейчас Code - OSS **1.107.1**)
-3. Следовать [`docs/build.md`](docs/build.md)
+1. ADR-001 · pin в [`UPSTREAM`](UPSTREAM) (**1.151.0**)
+2. Только extension: `.\scripts\dev_check.ps1`
+3. Полный overlay: [`docs/build.ru.md`](docs/build.ru.md)
 
 ```powershell
 .\scripts\fetch-upstream.ps1
@@ -38,6 +44,8 @@ AI-HUB-COMPONENTS/
 .\scripts\bundle-extension.ps1
 .\scripts\build-dev.ps1
 ```
+
+Live UI screenshots текущего desktop билда — **NOT RUN**.
 
 ## Документация
 
@@ -59,13 +67,21 @@ AI-HUB-COMPONENTS/
 | [docs/patch-list.ru.md](docs/patch-list.ru.md) | Патчи ядра (для MVP нет) |
 | [docs/smoke-test.ru.md](docs/smoke-test.ru.md) | Smoke-чеклист |
 | [docs/releases/RC_POINTER.ru.md](docs/releases/RC_POINTER.ru.md) | Указатель на RC-отчёт Platform+IDE |
+| [docs/community/OSS_READINESS.ru.md](docs/community/OSS_READINESS.ru.md) | Community / legal readiness |
+| [CONTRIBUTING.ru.md](CONTRIBUTING.ru.md) | Участие |
+| [MAINTAINERS.ru.md](MAINTAINERS.ru.md) | Ownership |
+| [SECURITY.ru.md](SECURITY.ru.md) | Уязвимости |
 
 **Галерея:** только Open VSX — никогда Visual Studio Marketplace.
 
 ## Расширение
 
-Исходники: [`extensions/ai-hub`](extensions/ai-hub). Подключается к AI-HUB Platform через публичные Extension API; JWT в **SecretStorage**; ключи провайдеров остаются на сервере.
+Исходники: [`extensions/ai-hub`](extensions/ai-hub). JWT в **SecretStorage**; ключи провайдеров на сервере.
+
+## Участие
+
+[CONTRIBUTING.ru.md](CONTRIBUTING.ru.md) · [CODE_OF_CONDUCT.ru.md](CODE_OF_CONDUCT.ru.md) · [docs/community/](docs/community/)
 
 ## Лицензия
 
-MIT для кода overlay. Upstream Code - OSS остаётся MIT — сохраняйте notices в каждом релизе.
+MIT для overlay. Upstream Code-OSS — MIT. См. [docs/licensing.ru.md](docs/licensing.ru.md).

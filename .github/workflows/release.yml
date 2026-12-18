@@ -25,7 +25,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "22.20.0"
+          node-version: "24.22.3"
           cache: npm
           cache-dependency-path: extensions/ai-hub/package-lock.json
 
@@ -37,6 +37,10 @@ jobs:
           if [ "$CHANNEL" = "stable" ] && [ -z "$UPDATE_SIGNING_KEY_PEM" ]; then
             echo "stable requires UPDATE_SIGNING_KEY_PEM — refusing. Use preview unsigned-preview."
             exit 1
+          fi
+          # Stable must never assemble as unsigned even if a later step is skipped
+          if [ "$CHANNEL" = "stable" ]; then
+            echo "STABLE_GATE=1" >> "$GITHUB_ENV"
           fi
 
       - name: Build linux overlay (claimed)
@@ -61,12 +65,22 @@ jobs:
       - name: Sign release manifest when key present
         env:
           UPDATE_SIGNING_KEY_PEM: ${{ secrets.UPDATE_SIGNING_KEY_PEM }}
+          CHANNEL: ${{ inputs.channel }}
         run: |
           if [ -z "$UPDATE_SIGNING_KEY_PEM" ]; then
+            if [ "$CHANNEL" = "stable" ]; then
+              echo "stable cannot remain unsigned after assemble"
+              exit 1
+            fi
             echo "No signing key — leaving unsigned-preview"
             exit 0
           fi
           node scripts/sign-release-file.mjs dist-artifacts/release/release.json
+          node scripts/verify-update-manifest.mjs --file dist-artifacts/release/release.json
+      - name: Refuse stable promote if unsigned
+        if: ${{ inputs.channel == 'stable' }}
+        run: |
+          node -e "const r=require('./dist-artifacts/release/release.json'); if(r.unsigned||!r.signature){console.error('stable unsigned'); process.exit(1)} console.log('stable signed OK', r.keyId)"
 
       - name: Attest provenance
         continue-on-error: true

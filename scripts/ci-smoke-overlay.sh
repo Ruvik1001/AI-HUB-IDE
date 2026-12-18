@@ -52,6 +52,6 @@ assert m["upstreamSha"]
 assert m["downstreamCommit"]
 assert m["extensionVersion"]
 assert m["claimed_platform"] is True
-assert m["buildEnvironment"]["required_node"]=="22.20.0"
+assert m["buildEnvironment"]["required_node"]=="24.22.3"
 print("smoke-overlay OK", m["extensionVersion"], m["upstreamSha"][:12])
 PY

@@ -50,7 +50,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "22.20.0"
+          node-version: "24.22.3"
 
       - name: Resolve tag SHA and open sync branch
         env:
@@ -67,11 +67,14 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$BRANCH"
 
-          # Refresh pin fields (node/electron fetched from raw tag when possible)
-          NODE_VER=$(curl -fsSL "https://raw.githubusercontent.com/microsoft/vscode/${TAG}/.nvmrc" | tr -d '\r' || echo "22.20.0")
-          ELECTRON=$(curl -fsSL "https://raw.githubusercontent.com/microsoft/vscode/${TAG}/package.json" | node -e "let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const j=JSON.parse(d);console.log(j.devDependencies?.electron||'');})")
+          # Refresh pin fields (node/electron/pnpm from raw tag)
+          NODE_VER=$(curl -fsSL "https://raw.githubusercontent.com/microsoft/vscode/${TAG}/.nvmrc" | tr -d '\r' || echo "24.22.3")
+          PKG_JSON=$(curl -fsSL "https://raw.githubusercontent.com/microsoft/vscode/${TAG}/package.json")
+          ELECTRON=$(printf '%s' "$PKG_JSON" | node -e "let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const j=JSON.parse(d);const t=(j.devDependencies&&j.devDependencies.electron)||(j.npm&&j.npm.target)||''; const m=JSON.stringify(j).match(/\"target\"\\s*:\\s*\"(\\d+\\.\\d+\\.\\d+)\"/); console.log(t||(m&&m[1])||'');})")
+          PKG_MGR=$(printf '%s' "$PKG_JSON" | node -e "let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const j=JSON.parse(d);console.log(j.packageManager||'npm');})")
+          DISTRO=$(printf '%s' "$PKG_JSON" | node -e "let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const j=JSON.parse(d);console.log(j.distro||'');})")
           DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          UPSTREAM_TAG="$TAG" UPSTREAM_SHA="$SHA" NODE_VER="$NODE_VER" ELECTRON="$ELECTRON" UPSTREAM_COMMIT_DATE="$DATE" \
+          UPSTREAM_TAG="$TAG" UPSTREAM_SHA="$SHA" NODE_VER="$NODE_VER" ELECTRON="$ELECTRON" PACKAGE_MANAGER="$PKG_MGR" DISTRO_COMMIT="$DISTRO" UPSTREAM_COMMIT_DATE="$DATE" \
             node scripts/write-upstream-pin.mjs
 
           mkdir -p build-metadata

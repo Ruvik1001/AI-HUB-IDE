@@ -3,13 +3,13 @@ import * as vscode from "vscode";
 import {
   api,
   cfg,
-  clearTokens,
   ensureToken,
   hasRefresh,
   importTokenPair,
   initAuth,
   loadStoredAuth,
   loginWithPassword,
+  logoutAndRevoke,
   token,
   tryRefresh,
 } from "./api";
@@ -34,6 +34,10 @@ import { pathLooksSensitive } from "./paths";
 import { initStatusBar, setAuthStatus, setBridgeStatus } from "./statusBar";
 import { runStartupCompatChecks } from "./compat";
 import { formatDiagnostics, runConnectionDiagnostics } from "./connection";
+import { registerInlineActions } from "./inlineActions";
+import { maybeOfferSetupWizard, runSetupWizard } from "./setupWizard";
+import { registerLocalAiManager } from "./localAiManagerPanel";
+import { registerSkillsMcpView } from "./skillsMcpView";
 import { extensionVersion } from "./version";
 
 const CONV_KEY = "aihub.conversationId";
@@ -64,6 +68,14 @@ export function activate(context: vscode.ExtensionContext) {
     })
   );
 
+  const skillsMcp = registerSkillsMcpView(context);
+  registerLocalAiManager(context, output);
+  registerInlineActions(context, {
+    reveal: () => chatProvider.reveal(),
+    post: (p) => chatProvider.post(p),
+    sendText: (t) => chatProvider.sendText(t),
+  });
+
   void (async () => {
     await runStartupCompatChecks(context, output);
     await loadStoredAuth();
@@ -73,11 +85,23 @@ export function activate(context: vscode.ExtensionContext) {
     setAuthStatus(!!token(), `v${extensionVersion(context.extensionPath)}`);
     startPolling();
     chatProvider.post({ type: "noop" });
+    await maybeOfferSetupWizard(context);
+    skillsMcp.refresh();
   })();
 
   const pushEdits = () => pushPendingEdits(chatProvider);
 
   context.subscriptions.push(
+    vscode.commands.registerCommand("aihub.setupWizard", async () => {
+      const state = await runSetupWizard(context);
+      setAuthStatus(!!token());
+      if (token()) startPolling();
+      skillsMcp.refresh();
+      chatProvider.reveal();
+      chatProvider.post({ type: "system", text: `Setup wizard finished · step=${state.step}` });
+      chatProvider.post({ type: "refresh" });
+    }),
+
     vscode.commands.registerCommand("aihub.login", async () => {
       chatProvider.reveal();
       const email = await vscode.window.showInputBox({
@@ -111,9 +135,9 @@ export function activate(context: vscode.ExtensionContext) {
 
     vscode.commands.registerCommand("aihub.logout", async () => {
       stopPolling();
-      await clearTokens();
+      await logoutAndRevoke();
       setAuthStatus(false);
-      chatProvider.post({ type: "system", text: "Вышли из Hub (токены очищены)" });
+      chatProvider.post({ type: "system", text: "Вышли из Hub (токены отозваны / очищены)" });
       chatProvider.post({ type: "auth", text: "Logged out", error: true });
       vscode.window.showInformationMessage("AI Hub: logged out");
     }),

@@ -1,14 +1,17 @@
 # Pinned Code - OSS upstream (do not edit casually — bump via sync process)
 
 UPSTREAM_REPO=https://github.com/microsoft/vscode.git
-UPSTREAM_TAG=1.107.1
-UPSTREAM_SHA=994fd12f8d3a5aa16f17d42c041e5809167e845a
-UPSTREAM_COMMIT_DATE=2025-12-17T13:53:50Z
+UPSTREAM_TAG=1.151.0
+UPSTREAM_SHA=b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97
+UPSTREAM_COMMIT_DATE=2026-12-15T06:14:44Z
 UPSTREAM_LICENSE=MIT
-NODE_VERSION=.nvmrc → 22.20.0
-PACKAGE_MANAGER=npm (gulp scripts; see upstream package.json)
-ELECTRON=39.2.3 (from upstream package.json devDependencies)
-DISTRO_COMMIT=0a18739abab6297f022e9a1c870feefe54bf8197
+NODE_VERSION=.nvmrc → 24.22.3
+PACKAGE_MANAGER=pnpm@12.26.0 (upstream packageManager; overlay scripts use npm for extension only)
+ELECTRON=43.8.13 (npm target in upstream package.json; devDependencies.electron removed upstream)
+DISTRO_COMMIT=1fb53f712bdf49f79d6e05cca6f41e4379d77a42
+UPSTREAM_COMMIT_VERIFIED=true
+UPSTREAM_COMMIT_VERIFICATION_REASON=valid
 
 # Verified on capture date (UTC): 2026-12-18
-# Source: GitHub API + raw.githubusercontent.com/microsoft/vscode/1.107.1/
+# Source: GitHub API releases + git/ref/tags/1.151.0 + commits API + raw .nvmrc/package.json
+# Plan: docs/UPSTREAM_UPGRADE_PLAN.md

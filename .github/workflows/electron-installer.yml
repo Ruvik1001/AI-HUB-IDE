@@ -1,0 +1,95 @@
+# Real Electron IDE installers (not overlay). Default: unsigned-preview.
+# Do not promote to stable / claimed without clean VM smoke evidence.
+name: Electron installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Target installer matrix entry
+        type: choice
+        options: [windows-x64, linux-x64, both]
+        default: both
+      channel:
+        description: Channel label
+        type: choice
+        options: [preview, nightly]
+        default: preview
+      # stable intentionally omitted — requires claimed + OS signing + smoke
+
+concurrency:
+  group: electron-installer-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+jobs:
+  windows-x64:
+    if: ${{ inputs.platform == 'windows-x64' || inputs.platform == 'both' }}
+    runs-on: windows-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.22.3"
+      - name: Build Windows installer (unsigned unless cert secret)
+        env:
+          AIHUB_CHANNEL: ${{ inputs.channel }}
+          WINDOWS_CERT_PFX: ${{ secrets.WINDOWS_CERT_PFX }}
+          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        shell: pwsh
+        run: |
+          .\scripts\build-electron-installer.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: electron-windows-x64-${{ inputs.channel }}
+          path: |
+            dist-artifacts/windows-x64-installer/
+            build-metadata/ELECTRON_INSTALLER_STATUS.md
+            build-metadata/electron-installer-windows.log
+          if-no-files-found: warn
+
+  linux-x64:
+    if: ${{ inputs.platform == 'linux-x64' || inputs.platform == 'both' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.22.3"
+      - name: Build Linux installer (unsigned unless GPG secret)
+        env:
+          AIHUB_CHANNEL: ${{ inputs.channel }}
+          LINUX_GPG_PRIVATE_KEY: ${{ secrets.LINUX_GPG_PRIVATE_KEY }}
+        run: |
+          chmod +x scripts/*.sh
+          ./scripts/build-electron-installer.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: electron-linux-x64-${{ inputs.channel }}
+          path: |
+            dist-artifacts/linux-x64-installer/
+            build-metadata/ELECTRON_INSTALLER_STATUS.md
+            build-metadata/electron-installer-linux.log
+          if-no-files-found: warn
+
+  gate:
+    needs: [windows-x64, linux-x64]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Honesty gate
+        run: |
+          echo "Electron installer workflow finished."
+          echo "Artifacts are unsigned-preview unless signing secrets were present."
+          echo "Do NOT mark platforms claimed without clean VM smoke (docs/scripts/smoke-installer-checklist.md)."
+          # Soft: do not fail the whole matrix if one OS was skipped by input
+          echo "windows=${{ needs.windows-x64.result }}"
+          echo "linux=${{ needs.linux-x64.result }}"
