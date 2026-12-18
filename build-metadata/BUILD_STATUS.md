@@ -26,11 +26,12 @@
 ```powershell
 # 1. Switch to Node 22.20.0
 # 2. Remove partial modules
-Remove-Item -Recurse -Force D:\Project\AI-HUB-IDE\.cache\vscode\node_modules -ErrorAction SilentlyContinue
-cd D:\Project\AI-HUB-IDE\.cache\vscode
+Remove-Item -Recurse -Force D:\Project\AI-HUB-COMPONENTS\AI-HUB-IDE\.cache\vscode\node_modules -ErrorAction SilentlyContinue
+cd D:\Project\AI-HUB-COMPONENTS\AI-HUB-IDE\.cache\vscode
 npm ci
 npm run compile
 .\scripts\code.bat
 ```
+
 
 Then complete `docs/smoke-test.md` → `build-metadata/SMOKE_RESULT.md`.

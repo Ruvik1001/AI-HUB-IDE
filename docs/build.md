@@ -19,12 +19,13 @@ Official steps: [How to Contribute](https://github.com/microsoft/vscode/wiki/How
 
 ```powershell
 # Windows PowerShell
-cd D:\Project\AI-HUB-IDE
+cd D:\Project\AI-HUB-COMPONENTS\AI-HUB-IDE
 .\scripts\fetch-upstream.ps1
 .\scripts\apply-product.ps1
 .\scripts\bundle-extension.ps1
 .\scripts\build-dev.ps1
 ```
+
 
 ```bash
 # Linux/macOS

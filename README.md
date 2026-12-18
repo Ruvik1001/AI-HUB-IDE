@@ -4,6 +4,15 @@
 
 This repository is an **overlay**: product branding, sync/build scripts, documentation, and the first-party **AI-HUB** extension. It does **not** vendor the full `microsoft/vscode` tree in git. Upstream is fetched at build time to `.cache/vscode` at the SHA pinned in [`UPSTREAM`](UPSTREAM).
 
+**Local layout:** lives as a sibling of the platform repo under `AI-HUB-COMPONENTS/`:
+
+```text
+AI-HUB-COMPONENTS/
+├── AI-HUB/          # platform monorepo
+└── AI-HUB-IDE/      # this repository (Code-OSS downstream overlay)
+```
+
+
 ## Remotes
 
 | Remote | URL |
