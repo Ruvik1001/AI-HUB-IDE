@@ -56,6 +56,7 @@ AI-HUB-COMPONENTS/
 | [docs/licensing.md](docs/licensing.md) | License + open questions |
 | [docs/patch-list.md](docs/patch-list.md) | Core patches (none for MVP) |
 | [docs/smoke-test.md](docs/smoke-test.md) | Smoke checklist |
+| [docs/releases/RC_POINTER.md](docs/releases/RC_POINTER.md) | Platform+IDE RC report pointer |
 
 **Gallery:** Open VSX only — never Visual Studio Marketplace.
 
