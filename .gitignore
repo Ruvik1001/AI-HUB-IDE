@@ -1,0 +1,14 @@
+.cache/
+node_modules/
+extensions/ai-hub/node_modules/
+extensions/ai-hub/out/
+extensions/ai-hub/*.vsix
+build-metadata/*.exe
+build-metadata/*.zip
+build-metadata/*.tar*
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example

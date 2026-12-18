@@ -1,0 +1,14 @@
+# Pinned Code - OSS upstream (do not edit casually — bump via sync process)
+
+UPSTREAM_REPO=https://github.com/microsoft/vscode.git
+UPSTREAM_TAG=1.107.1
+UPSTREAM_SHA=994fd12f8d3a5aa16f17d42c041e5809167e845a
+UPSTREAM_COMMIT_DATE=2025-12-17T13:53:50Z
+UPSTREAM_LICENSE=MIT
+NODE_VERSION=.nvmrc → 22.20.0
+PACKAGE_MANAGER=npm (gulp scripts; see upstream package.json)
+ELECTRON=39.2.3 (from upstream package.json devDependencies)
+DISTRO_COMMIT=0a18739abab6297f022e9a1c870feefe54bf8197
+
+# Verified on capture date (UTC): 2026-12-18
+# Source: GitHub API + raw.githubusercontent.com/microsoft/vscode/1.107.1/
