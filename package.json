@@ -1,0 +1,16 @@
+{
+  "name": "ai-hub-ide-overlay",
+  "private": true,
+  "description": "AI-HUB IDE Code-OSS overlay — scripts and CI (not the full vscode tree)",
+  "engines": {
+    "node": "22.20.0"
+  },
+  "scripts": {
+    "test:update": "node --test scripts/test/update-and-channels.test.mjs",
+    "check:gallery": "node scripts/check-gallery.mjs",
+    "check:patches": "node scripts/compare-patch-surface.mjs",
+    "check:update": "node scripts/verify-update-manifest.mjs",
+    "sbom:extension": "node scripts/generate-extension-sbom.mjs",
+    "metadata": "node scripts/write-artifact-metadata.mjs"
+  }
+}

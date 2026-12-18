@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "baseline": {
+    "patch_file_count": 0,
+    "activePatchesDocumented": 0,
+    "note": "MVP baseline: prefer Extension API; zero core patches"
+  },
+  "current": {
+    "patch_files": [],
+    "patch_file_count": 0,
+    "tableRows": 1,
+    "activePatchesDocumented": 0,
+    "measured_at": "2026-12-18T19:30:12.630Z"
+  },
+  "growth": {
+    "patch_files": 0,
+    "documented": 0,
+    "max_allowed": 0
+  },
+  "signal": "patch_surface_stable"
+}

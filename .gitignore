@@ -12,3 +12,6 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+channels/.update-private-key.pem.local
+*.pem.local
+dist-artifacts/

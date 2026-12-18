@@ -1,0 +1,14 @@
+{
+  "channel": "stable",
+  "schemaVersion": 1,
+  "guarantees": [
+    "Claimed platforms only (build/platforms.json)",
+    "Manifest Ed25519 signature required",
+    "Artifact sha256 verified before install",
+    "No downgrade/replay without admin override",
+    "No silent promotion from preview/nightly",
+    "IDE releases independent of AI-HUB Platform server release"
+  ],
+  "releases": [],
+  "comment": "Populate via release workflow after signing credentials + smoke green."
+}

@@ -1,0 +1,12 @@
+{
+  "channel": "nightly",
+  "schemaVersion": 1,
+  "guarantees": [
+    "Best-effort builds from main",
+    "No support SLA",
+    "May break API matrix experiments",
+    "Still subject to Marketplace ban and Open VSX policy"
+  ],
+  "releases": [],
+  "enabled": true
+}

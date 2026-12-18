@@ -8,23 +8,54 @@ git remote -v
 # upstream  https://github.com/microsoft/vscode.git
 ```
 
-This repository **does not** store the full Code-OSS tree. Sync means: bump the pin, refresh cache, re-apply overlay/patches, rebuild.
+This repository **does not** vendor the full Code-OSS tree. Sync = bump pin → refresh `.cache/vscode` → re-apply overlay/patches → build/test matrix → RC.
 
-## Bump procedure
+## Cadence
 
-1. Choose a new upstream **tag** (prefer stable `X.Y.Z`, not Insiders).
-2. Record SHA:
-   ```bash
-   git ls-remote --tags upstream | grep 'refs/tags/1.108.0$'
-   ```
-3. Update `UPSTREAM` file (tag, SHA, date, node, electron).
-4. `scripts/fetch-upstream.ps1` / `.sh` — shallow clone/fetch into `.cache/vscode`.
-5. `scripts/apply-product.ps1` — copy `product/product.json` over cache.
-6. Re-apply any files under `patches/` (see `docs/patch-list.md`).
-7. Build + smoke (see `docs/build.md`).
-8. Commit overlay changes; tag `ide-v…+oss.<tag>`.
+| Track | Trigger | Branch | Goal |
+|-------|---------|--------|------|
+| Planned | Manual / monthly | `sync/oss-<tag>` | New upstream stable tag |
+| Security | Advisory / critical CVE | `sync/security-<date>` | Accelerated path (see below) |
+| Nightly check | Schedule | report-only | Detect new tags; no auto-merge |
 
-## Conflict policy
+## Planned sync procedure
 
-- Prefer extension/API solutions over new core patches.
-- If a patch fails to apply, stop the release; do not ship a half-patched tree.
+1. Choose upstream **tag** (prefer `X.Y.Z`, not Insiders).
+2. Record SHA: `git ls-remote --tags https://github.com/microsoft/vscode.git | grep 'refs/tags/X.Y.Z$'`
+3. Open branch `sync/oss-X.Y.Z` from `main`.
+4. Update [`UPSTREAM`](../UPSTREAM) (tag, SHA, date, node, electron from that tag’s `.nvmrc` / `package.json`).
+5. `scripts/fetch-upstream.*` → checkout exact SHA.
+6. `scripts/apply-product.*` → overlay `product/product.json`.
+7. Apply `patches/*.patch` in order; on failure **stop** and attach conflict report (do not ship half-patched).
+8. Run claimed-platform CI matrix + `compare-patch-surface.mjs`.
+9. If patch count grew unexpectedly, update baseline only after review.
+10. Open PR → merge → tag release candidate `ide-rc…+oss.<tag>` → promote via `docs/release.md`.
+
+Automation: [`.github/workflows/upstream-sync.yml`](../.github/workflows/upstream-sync.yml) (`workflow_dispatch` + weekly tag probe).
+
+## Conflict report (required on failure)
+
+Write `build-metadata/sync-conflict-report.md` with:
+
+- Target tag/SHA
+- Patch id that failed
+- `git apply` / `patch` stderr
+- Decision: drop patch / rewrite / block release
+
+## Security update flow (accelerated)
+
+Workflow: [`.github/workflows/security-update.yml`](../.github/workflows/security-update.yml)
+
+1. Branch `sync/security-YYYYMMDD` from `main`.
+2. Pin **only** the minimal upstream tag/SHA that contains the fix (may skip intermediate minors if cherry-pick/tag exists).
+3. Skip nightly/channel noise; still run gallery guard, patch-surface, extension tests, claimed overlay smokes.
+4. Prefer shipping **preview** first; promote **stable** after signature + short soak.
+5. Document CVE/advisory link in PR body; notify Platform owners only if API matrix changes (usually IDE-only).
+
+## Patch surface signal
+
+`scripts/compare-patch-surface.mjs` fails CI when `patches/*.patch` or documented active rows grow beyond `AIHUB_PATCH_MAX_GROWTH` (default **0**) vs `build/patch-surface-baseline.json`.
+
+## IDE vs Platform
+
+Upstream Code-OSS bumps do not bump AI-HUB Server. Keep API matrix (`docs/api-matrix.md`) green; extension `engines.vscode` must remain compatible with the new host version.

@@ -3,12 +3,11 @@
  * Tokens stay in SecretStorage; this module never logs secrets.
  */
 import { apiUrl, cfg, token } from "./api";
+import { actionableApiMessage, evaluateProductVersion } from "./apiMatrixPure";
 import { formatDiagnostics, type CompatResultView } from "./connectionFormat";
 
 export type CompatResult = CompatResultView;
 export { formatDiagnostics };
-
-const MIN_API_HINT = "0.2.0";
 
 async function probe(path: string): Promise<{ status: number; body: Record<string, unknown> | null; error?: string }> {
   const url = `${apiUrl()}${path}`;
@@ -42,7 +41,7 @@ export async function runConnectionDiagnostics(): Promise<CompatResult> {
 
   const live = await probe("/livez");
   if (live.error || live.status === 0) {
-    errors.push(`livez unreachable: ${live.error || "network"}`);
+    errors.push(actionableApiMessage("unreachable", live.error || "network"));
     return result;
   }
   result.livez = live.status === 200 ? "ok" : `http_${live.status}`;
@@ -54,7 +53,7 @@ export async function runConnectionDiagnostics(): Promise<CompatResult> {
   } else {
     result.readyz = ready.status === 200 ? "ok" : `http_${ready.status}`;
     if (ready.status !== 200) {
-      errors.push(`readyz not ready (HTTP ${ready.status}) — database/deps may be down`);
+      errors.push(actionableApiMessage("not_ready", `HTTP ${ready.status}`));
     }
     if (ready.body) {
       result.hubId = ready.body.hub_id != null ? String(ready.body.hub_id) : undefined;
@@ -83,14 +82,14 @@ export async function runConnectionDiagnostics(): Promise<CompatResult> {
     warnings.push("capabilities endpoint missing — older hub; proceed with caution");
   }
 
-  if (result.apiProductVersion && !String(result.apiProductVersion).includes(MIN_API_HINT.split(".")[0])) {
-    warnings.push(
-      `API product version ${result.apiProductVersion} — extension targets ~${MIN_API_HINT}+ (pilot)`
-    );
+  const productEval = evaluateProductVersion(result.apiProductVersion);
+  if (productEval.message) {
+    if (productEval.ok) warnings.push(productEval.message);
+    else errors.push(productEval.message);
   }
 
   if (!result.authenticated) {
-    warnings.push("Not logged in — use “AI Hub: Login”; tokens use SecretStorage (not settings plaintext)");
+    warnings.push(actionableApiMessage("auth"));
   }
 
   result.ok = errors.length === 0;

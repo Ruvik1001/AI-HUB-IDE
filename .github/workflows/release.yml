@@ -1,0 +1,102 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Update channel
+        type: choice
+        options: [preview, nightly, stable]
+        default: preview
+      version:
+        description: IDE overlay version (semver)
+        required: true
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.20.0"
+          cache: npm
+          cache-dependency-path: extensions/ai-hub/package-lock.json
+
+      - name: Guard stable without signing key
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          UPDATE_SIGNING_KEY_PEM: ${{ secrets.UPDATE_SIGNING_KEY_PEM }}
+        run: |
+          if [ "$CHANNEL" = "stable" ] && [ -z "$UPDATE_SIGNING_KEY_PEM" ]; then
+            echo "stable requires UPDATE_SIGNING_KEY_PEM — refusing. Use preview unsigned-preview."
+            exit 1
+          fi
+
+      - name: Build linux overlay (claimed)
+        env:
+          AIHUB_CHANNEL: ${{ inputs.channel }}
+          AIHUB_UNSIGNED: "1"
+          UPDATE_SIGNING_KEY_PEM: ${{ secrets.UPDATE_SIGNING_KEY_PEM }}
+        run: |
+          chmod +x scripts/*.sh
+          if [ -n "$UPDATE_SIGNING_KEY_PEM" ] && [ "$AIHUB_CHANNEL" = "stable" ]; then
+            export AIHUB_UNSIGNED=0
+          fi
+          bash scripts/ci-smoke-overlay.sh
+
+      - name: Assemble release bundle
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          VERSION: ${{ inputs.version }}
+          UPDATE_SIGNING_KEY_PEM: ${{ secrets.UPDATE_SIGNING_KEY_PEM }}
+        run: node scripts/assemble-release.mjs
+
+      - name: Sign release manifest when key present
+        env:
+          UPDATE_SIGNING_KEY_PEM: ${{ secrets.UPDATE_SIGNING_KEY_PEM }}
+        run: |
+          if [ -z "$UPDATE_SIGNING_KEY_PEM" ]; then
+            echo "No signing key — leaving unsigned-preview"
+            exit 0
+          fi
+          node scripts/sign-release-file.mjs dist-artifacts/release/release.json
+
+      - name: Attest provenance
+        continue-on-error: true
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dist-artifacts/release/artifact-metadata.json
+            dist-artifacts/release/release.json
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ide-release-${{ inputs.channel }}-${{ inputs.version }}
+          path: dist-artifacts/release/
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ inputs.channel }}
+          VERSION: ${{ inputs.version }}
+          UPDATE_SIGNING_KEY_PEM: ${{ secrets.UPDATE_SIGNING_KEY_PEM }}
+        run: |
+          TAG="ide-v${VERSION}+oss.$(grep '^UPSTREAM_TAG=' UPSTREAM | cut -d= -f2)"
+          EXTRA=()
+          if [ "$CHANNEL" != "stable" ] || [ -z "$UPDATE_SIGNING_KEY_PEM" ]; then
+            EXTRA+=(--prerelease)
+          fi
+          gh release create "$TAG" \
+            --title "AI-HUB IDE $VERSION ($CHANNEL)" \
+            --notes-file dist-artifacts/release/RELEASE_NOTES.md \
+            "${EXTRA[@]}" \
+            dist-artifacts/release/* \
+            || gh release upload "$TAG" dist-artifacts/release/* --clobber

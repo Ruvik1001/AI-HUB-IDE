@@ -1,0 +1,12 @@
+{
+  "channel": "preview",
+  "schemaVersion": 1,
+  "guarantees": [
+    "May ship unsigned when UPDATE_SIGNING_KEY_PEM is absent (unsigned: true)",
+    "Integrity check when signed",
+    "Not a silent path to stable",
+    "Overlay packages may precede Electron installers"
+  ],
+  "releases": [],
+  "comment": "Default channel for CI artifacts until signing is configured."
+}
