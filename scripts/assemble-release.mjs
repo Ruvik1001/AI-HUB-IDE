@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { createHash } from "node:crypto";
 
 const channel = process.env.CHANNEL || "preview";
-const version = process.env.VERSION || "0.0.0";
+const version = process.env.VERSION || readFileSync("IDE_VERSION", "utf8").trim().split(/\r?\n/)[0].trim();
 const hasKey = Boolean(process.env.UPDATE_SIGNING_KEY_PEM);
 const unsigned = channel === "stable" ? false : !hasKey;
 
