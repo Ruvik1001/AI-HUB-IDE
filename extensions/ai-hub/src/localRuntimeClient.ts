@@ -170,6 +170,12 @@ export class LocalRuntimeClient {
     });
   }
 
+  async loadModel(modelId: string): Promise<{ ok: true; body: unknown } | { ok: false; error: string }> {
+    const id = modelId.trim();
+    if (!id) return { ok: false, error: "model_id_required" };
+    return this.postAuth(`/v1/models/${id}/load`, {});
+  }
+
   private async getPublic(path: string) {
     return this.request("GET", path, { auth: false });
   }
@@ -224,10 +230,13 @@ export class LocalRuntimeClient {
         }
       }
       if (!res.ok) {
+        const errObj = parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : {};
         const err =
-          parsed && typeof parsed === "object" && "error" in (parsed as object)
-            ? String((parsed as { error: unknown }).error)
-            : `http_${res.status}`;
+          typeof errObj.error === "string"
+            ? errObj.error
+            : typeof errObj.detail === "string"
+              ? errObj.detail
+              : `http_${res.status}`;
         if (res.status === 401) this.clearToken();
         return { ok: false, error: err };
       }

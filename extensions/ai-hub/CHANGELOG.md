@@ -4,6 +4,7 @@
 
 - Local Runtime detect/start, wait/monitor task commands, opt-in prompt translation, BYO provider id, computer-use opt-in
 - Chat model `local` sends the turn to loopback Runtime; inference is not executed in Extension Host
+- Local AI Manager can load an installed catalog model into Runtime
 
 ## 0.5.4
 
