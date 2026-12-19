@@ -14,4 +14,6 @@ Thumbs.db
 !.env.example
 channels/.update-private-key.pem.local
 *.pem.local
+*.pfx.local
+secrets-local/
 dist-artifacts/

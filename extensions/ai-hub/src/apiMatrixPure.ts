@@ -3,8 +3,8 @@
 export const EXTENSION_API_MAJOR = "v1";
 export const MIN_PRODUCT_HINT = "0.2.0";
 export const MAX_PRODUCT_HINT = "0.3.99";
-export const EXTENSION_VERSION_HINT = "0.5.4";
-export const PREVIOUS_EXTENSION_HINT = "0.5.3";
+export const EXTENSION_VERSION_HINT = "0.6.0";
+export const PREVIOUS_EXTENSION_HINT = "0.5.4";
 export const RECOMMENDED_HOST = "1.151.0";
 
 export function actionableApiMessage(kind: string, detail?: string): string {

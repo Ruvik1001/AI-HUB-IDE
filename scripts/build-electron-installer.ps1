@@ -94,6 +94,10 @@ try {
   $payloadRoot = Join-Path (Split-Path -Parent $Cache) "VSCode-win32-x64"
   node "$Root\scripts\strip-copilot-payload.mjs" $payloadRoot
   if ($LASTEXITCODE -ne 0) { throw "failed to strip Copilot from Windows payload" }
+  node "$Root\scripts\apply-core-branding.mjs" $payloadRoot
+  if ($LASTEXITCODE -ne 0) { throw "failed to brand Windows payload" }
+  node "$Root\scripts\grep-packaged-ui.mjs" $payloadRoot
+  if ($LASTEXITCODE -ne 0) { throw "packaged UI still contains VS Code/Copilot strings" }
   $aiHubPayload = Join-Path $payloadRoot "resources\app\extensions\ai-hub\package.json"
   if (-not (Test-Path $aiHubPayload)) {
     throw "bundled ai-hub extension missing from Windows payload"
@@ -157,7 +161,7 @@ foreach ($f in $found) {
 }
 
 $unsigned = -not $env:WINDOWS_CERT_PFX
-if (-not $unsigned -and (Test-Path $env:WINDOWS_CERT_PFX)) {
+if (-not $unsigned) {
   & "$Root\scripts\sign-windows-authenticode.ps1" -SearchDir $Out
 } else {
   Write-Host "UNSIGNED PREVIEW — no WINDOWS_CERT_PFX; labeling artifacts"

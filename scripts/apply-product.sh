@@ -4,6 +4,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CACHE="$ROOT/.cache/vscode"
 [[ -d "$CACHE" ]] || { echo "run fetch-upstream.sh first"; exit 1; }
 node "$ROOT/scripts/merge-product.mjs"
+node "$ROOT/scripts/apply-core-branding.mjs" "$CACHE"
+node "$ROOT/scripts/strip-copilot-payload.mjs" "$CACHE"
 mkdir -p "$ROOT/build-metadata"
 python3 - <<PY
 import hashlib, json, subprocess, time

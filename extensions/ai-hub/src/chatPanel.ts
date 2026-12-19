@@ -15,6 +15,7 @@ import { pathLooksSensitive } from "./paths";
 import { handleSlash } from "./slashCommands";
 import { formatCostFooter, timelineFromToolTrace } from "./taskTimeline";
 import { buildWebviewHtml } from "./webviewHtml";
+import { maybeTranslatePrompt, maybeTranslateReply } from "./promptTranslate";
 
 function workspaceRoot(): string | undefined {
   return vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
@@ -710,9 +711,11 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
     const modelPref = cfg().get<string>("modelPref") || "auto";
     const thinking = cfg().get<string>("thinking") || "auto";
     const agentId = this.context.workspaceState.get<string>(AGENT_KEY) || "";
+    const translated = await maybeTranslatePrompt(text);
+    const outbound = translated.translated ? translated.text : text;
     const message = selection
-      ? `${text}\n\n\`\`\`\n${selection.slice(0, 4000)}\n\`\`\``
-      : text;
+      ? `${outbound}\n\n\`\`\`\n${selection.slice(0, 4000)}\n\`\`\``
+      : outbound;
 
     this.busy = true;
     this.chatAbort?.abort();
@@ -765,6 +768,9 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
           agent_id: agentId || null,
           model_tier: modelPref === "auto" ? null : modelPref,
           thinking_level: thinking === "auto" ? null : thinking,
+          ...(cfg().get<string>("userProviderId")
+            ? { user_provider_id: cfg().get<string>("userProviderId") }
+            : {}),
         },
         { signal }
       );
@@ -781,6 +787,9 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
       if (!reply) {
         reply =
           "The model attempted a tool call as plain text. Switch Mode=Agent, run «AI Hub: Start PC Bridge», retry.";
+      }
+      if (translated.translated) {
+        reply = await maybeTranslateReply(reply);
       }
       const reasoning = String(data.reasoning || "").trim();
       if (reasoning) {

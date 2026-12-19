@@ -1,11 +1,11 @@
-# Core patch list
+# Список core-патчей
 
-**Policy:** предпочитать Extension API. Каждый core-патч должен объяснять, почему нет альтернативы через API.
+**Политика:** предпочитать Extension API. Production-ребрендинг onboarding/About/Chat Code-OSS требует ограниченной серии патчей, потому что эти строки живут в TypeScript.
 
 | ID | File(s) | Why no Extension API | Status |
 |----|---------|----------------------|--------|
-| — | — | — | **None required for Prompt 12 MVP** |
+| 0001 | Onboarding, welcome, chat setup, About Code-OSS (`scripts/apply-core-branding.mjs`) | Подписи и команды Chat по умолчанию — core UI, не вклад расширения | Active |
 
-Брендинг продукта применяется **слиянием** overlay `product/product.json` с pin upstream Code-OSS `product.json` (поддерживаемая product configuration), а не патчами TypeScript UI. Поля упаковки вроде `builtInExtensions` остаются из upstream. Слитый файл не задаёт `quality`, чтобы OSS-упаковка пропускала AppX metadata и генерацию Node compile-cache. Onboarding Code-OSS 1.151.0 требует `defaultChatAgent`; merge пишет stub без Copilot, а упаковка удаляет `extensions/copilot` из payload. Часть upstream-строк welcome/onboarding по-прежнему говорит VS Code / Copilot, потому что эти подписи живут в TypeScript, а не в `product.json`.
+Брендинг по-прежнему сливает overlay `product/product.json` с pin upstream. Упаковка не задаёт `quality`. `defaultChatAgent` остаётся stub без Copilot (`aihub.disabled-chat-agent`), чтобы bundled `ai-hub.ai-hub` можно было обновлять. Команды Chat/onboarding переписываются на `aihub.openChat`. Папки Copilot, SDK/runtime, `copilot-shim` и `copilot.iss` удаляются из payload.
 
-Если будущая потребность потребует патч, добавьте файл в `patches/` (`0001-….patch`) и строку здесь.
+CI gate: `node scripts/grep-packaged-ui.mjs` по брендированным деревьям / packaged UI.

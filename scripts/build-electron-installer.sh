@@ -90,6 +90,8 @@ for d in "$ROOT/.cache/VSCode-linux-x64" "$CACHE/../VSCode-linux-x64"; do
 done
 if [[ -n "$PAYLOAD" ]]; then
   node "$ROOT/scripts/strip-copilot-payload.mjs" "$PAYLOAD"
+  node "$ROOT/scripts/apply-core-branding.mjs" "$PAYLOAD"
+  node "$ROOT/scripts/grep-packaged-ui.mjs" "$PAYLOAD"
   test -f "$PAYLOAD/resources/app/extensions/ai-hub/package.json"
 fi
 
@@ -113,7 +115,8 @@ fi
 cp -f "${FOUND[@]}" "$OUT/" || true
 UNSIGNED=1
 if [[ -n "${LINUX_GPG_PRIVATE_KEY:-}" ]]; then
-  bash "$ROOT/scripts/sign-linux-artifact.sh" "$OUT" && UNSIGNED=0 || true
+  bash "$ROOT/scripts/sign-linux-artifact.sh" "$OUT"
+  UNSIGNED=0
 fi
 if [[ "$UNSIGNED" -eq 1 ]]; then
   echo "unsigned-preview" > "$OUT/UNSIGNED_PREVIEW.txt"

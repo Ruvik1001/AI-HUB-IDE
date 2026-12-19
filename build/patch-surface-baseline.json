@@ -1,5 +1,5 @@
 {
   "patch_file_count": 0,
-  "activePatchesDocumented": 0,
-  "note": "MVP baseline: prefer Extension API; zero core patches"
+  "activePatchesDocumented": 1,
+  "note": "Production rebrand: documented core branding via apply-core-branding.mjs; patches/*.patch remains unused"
 }

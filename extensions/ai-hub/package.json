@@ -2,7 +2,7 @@
   "name": "ai-hub",
   "displayName": "AI-HUB",
   "description": "Connect AI-HUB IDE / Code-OSS-compatible hosts to an AI-HUB Platform server (chat + PC bridge). Not affiliated with Microsoft.",
-  "version": "0.5.4",
+  "version": "0.6.0",
   "publisher": "ai-hub",
   "license": "MIT",
   "repository": {
@@ -30,7 +30,9 @@
     "onView:aihub.chatView",
     "onView:aihub.skillsMcpView",
     "onCommand:aihub.setupWizard",
-    "onCommand:aihub.localAiManager"
+    "onCommand:aihub.localAiManager",
+    "onCommand:aihub.startLocalRuntime",
+    "onCommand:aihub.openChat"
   ],
   "main": "./out/src/extension.js",
   "contributes": {
@@ -92,7 +94,11 @@
       { "command": "aihub.rejectEdit", "title": "AI Hub: Reject Pending Edit" },
       { "command": "aihub.clearEditReview", "title": "AI Hub: Clear Edit Review" },
       { "command": "aihub.connectionDiagnostics", "title": "AI Hub: Connection Diagnostics" },
-      { "command": "aihub.localAiManager", "title": "AI Hub: Local AI Manager" }
+      { "command": "aihub.localAiManager", "title": "AI Hub: Local AI Manager" },
+      { "command": "aihub.startLocalRuntime", "title": "AI Hub: Start Local Runtime" },
+      { "command": "aihub.computerUse", "title": "AI Hub: Computer Use (opt-in)" },
+      { "command": "aihub.waitTask", "title": "AI Hub: Wait for Task" },
+      { "command": "aihub.monitorTask", "title": "AI Hub: Monitor Task" }
     ],
     "menus": {
       "view/title": [
@@ -161,7 +167,11 @@
         { "command": "aihub.rejectEdit", "when": "false" },
         { "command": "aihub.clearEditReview", "when": "false" },
         { "command": "aihub.connectionDiagnostics" },
-        { "command": "aihub.localAiManager" }
+        { "command": "aihub.localAiManager" },
+        { "command": "aihub.startLocalRuntime" },
+        { "command": "aihub.computerUse" },
+        { "command": "aihub.waitTask" },
+        { "command": "aihub.monitorTask" }
       ],
       "aihub.inline": [
         { "command": "aihub.inline.explain" },
@@ -242,6 +252,37 @@
           "type": "string",
           "default": "http://127.0.0.1:8741",
           "description": "Local Inference Runtime loopback base URL (127.0.0.1 / localhost / ::1 only)."
+        },
+        "aihub.localRuntimeCommand": {
+          "type": "string",
+          "default": "aihub-local-runtime",
+          "description": "Command used to start Local Runtime when it is not reachable."
+        },
+        "aihub.translatePrompts": {
+          "type": "boolean",
+          "default": false,
+          "description": "Opt-in: translate non-English prompts locally before a cloud call. Fail open if Runtime is unavailable."
+        },
+        "aihub.userProviderId": {
+          "type": "string",
+          "default": "",
+          "description": "Optional Hub user-provider id. Secrets stay on the server."
+        },
+        "aihub.computerUseEnabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Opt-in local computer-use. Default off. Never controls another person's machine."
+        },
+        "aihub.computerUseAllowlist": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "description": "Window title substrings allowed for computer-use."
+        },
+        "aihub.computerUseScript": {
+          "type": "string",
+          "default": "",
+          "description": "Optional path to apps/computer-use/server.py"
         }
       }
     }

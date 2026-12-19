@@ -4,6 +4,15 @@ Extension-specific notes: [`extensions/ai-hub/CHANGELOG.md`](extensions/ai-hub/C
 
 ## [Unreleased]
 
+### Production IDE
+
+- Strip Copilot runtime leftovers and route Chat/onboarding commands to `aihub.openChat`
+- Rebrand Code-OSS UI strings; overlay CI greps packaged UI for leftover VS Code / Copilot product copy
+- Local Runtime detect/start and consented model download from the IDE
+- Opt-in local prompt translation with token-savings metrics; fail open if Runtime is unavailable
+- Wait and monitor modes for durable Hub tasks
+- Independent versions: IDE `0.2.0-preview`, extension `0.6.0`
+
 ### Windows installer build
 
 - Merge branding onto upstream Code-OSS `product.json` instead of replacing it

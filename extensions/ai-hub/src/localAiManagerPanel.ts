@@ -20,6 +20,7 @@ import {
   type DashboardState,
 } from "./localAiStatePure";
 import { defaultRuntimeBaseUrl, normalizeRuntimeUrl } from "./localRuntimePathsPure";
+import { ensureRuntimeStarted } from "./localRuntimeStart";
 
 const VIEW_TYPE = "aihub.localAiManager";
 
@@ -196,13 +197,19 @@ export class LocalAiManagerPanel {
 
   private async refresh(opts?: { quiet?: boolean }): Promise<void> {
     if (this.disposed) return;
-    const health = await this.client.health();
+    let health = await this.client.health();
     const wasOnline = this.prevOnline;
+    if (!health.ok) {
+      const started = await ensureRuntimeStarted(this.output);
+      if (started.ok) {
+        health = await this.client.health();
+      }
+    }
     if (!health.ok) {
       this.state = applyHealth(this.state, null, health.error);
       this.prevOnline = false;
       this.pushState({
-        text: "Local Runtime unreachable — IDE stays usable.",
+        text: "Local Runtime unreachable — start aihub-local-runtime. Model weights are not in the IDE installer.",
         severity: "warning",
       });
       this.emitNotifies(wasOnline, false);

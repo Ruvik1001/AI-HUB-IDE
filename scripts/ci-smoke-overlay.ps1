@@ -29,6 +29,8 @@ if ($prod -match '"quality"\s*:') { throw "merged product.json must omit quality
 if ($prod -match 'GitHub\.copilot') { throw "merged product.json still has GitHub Copilot product hooks" }
 node -e "const p=require('./.cache/vscode/product.json'); if(!Array.isArray(p.builtInExtensions)||p.builtInExtensions.length===0) process.exit(1); if(!p.defaultChatAgent||p.defaultChatAgent.extensionId!=='aihub.disabled-chat-agent') process.exit(1);"
 if ($LASTEXITCODE -ne 0) { throw "merged product.json missing upstream builtInExtensions or required defaultChatAgent stub" }
+node scripts/grep-packaged-ui.mjs .cache/vscode
+if ($LASTEXITCODE -ne 0) { throw "packaged UI still contains leftover product strings" }
 
 node scripts/generate-extension-sbom.mjs
 New-Item -ItemType Directory -Force -Path dist-artifacts\_staging | Out-Null

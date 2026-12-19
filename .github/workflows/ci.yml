@@ -89,6 +89,10 @@ jobs:
           grep -q 'GITHUB_TOKEN:' .github/workflows/electron-installer.yml
           test -f scripts/strip-copilot-payload.mjs
           test -f scripts/merge-product.mjs
+          test -f scripts/apply-core-branding.mjs
+          test -f scripts/grep-packaged-ui.mjs
+          node scripts/compare-patch-surface.mjs
+          node -e "const fs=require('fs'); const p='product/product.json'; const t=fs.readFileSync(p,'utf8'); if(/Visual Studio Code|GitHub Copilot|Welcome to VS Code/.test(t)) process.exit(1);"
           test -f docs/install-guide.md
           test -f IDE_VERSION
           node scripts/check-hub-ide-contract.mjs
