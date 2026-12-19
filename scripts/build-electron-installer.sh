@@ -37,6 +37,20 @@ if grep -Eq '"quality"[[:space:]]*:' "$CACHE/product.json"; then
   exit 1
 fi
 
+# @vscode/ripgrep postinstall uses api.github.com unless the archive is already cached.
+# Prefetch from the GitHub release download URL so CI is not blocked by unauthenticated 403s.
+if [[ -z "${GITHUB_TOKEN:-}" && -n "${GH_TOKEN:-}" ]]; then
+  export GITHUB_TOKEN="$GH_TOKEN"
+fi
+RG_CACHE="${TMPDIR:-/tmp}/vscode-ripgrep-cache-1.17.1"
+RG_ASSET="ripgrep-v15.0.1-x86_64-unknown-linux-musl.tar.gz"
+mkdir -p "$RG_CACHE"
+if [[ ! -s "$RG_CACHE/$RG_ASSET" ]]; then
+  echo "Prefetching $RG_ASSET for @vscode/ripgrep"
+  curl -fsSL -o "$RG_CACHE/$RG_ASSET" \
+    "https://github.com/microsoft/ripgrep-prebuilt/releases/download/v15.0.1/${RG_ASSET}"
+fi
+
 cd "$CACHE"
 corepack enable
 corepack prepare pnpm@12.26.0 --activate

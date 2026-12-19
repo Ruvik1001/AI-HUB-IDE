@@ -86,6 +86,7 @@ jobs:
           ! grep -qi 'gallery.vsassets.io' product/product.json
           node -e "const p=require('./build/platforms.json'); const bad=(p.desktop_installers?.claimed||[]).concat(p.claimed||[]).some(c=>(c.id||c).toString().startsWith('darwin')); if(bad) process.exit(1); if((p.desktop_installers?.claimed||[]).length) { console.log('desktop claimed', p.desktop_installers.claimed); }"
           test -f docs/desktop-distribution.md
+          grep -q 'GITHUB_TOKEN:' .github/workflows/electron-installer.yml
           test -f docs/install-guide.md
           test -f IDE_VERSION
           node scripts/check-hub-ide-contract.mjs

@@ -10,6 +10,7 @@ Extension-specific notes: [`extensions/ai-hub/CHANGELOG.md`](extensions/ai-hub/C
 - Do not mark the OSS distribution `quality: stable` (that path requires AppX context-menu metadata)
 - Put Windows SDK `signtool.exe` on PATH so unsigned-preview packaging can finish without Authenticode secrets
 - Omit `quality` entirely so Code-OSS skips Node compile-cache generation, which launches the packaged GUI
+- Authenticate `@vscode/ripgrep` GitHub downloads and prefetch the prebuilt archive so installer `pnpm install` is not blocked by unauthenticated API 403s
 
 ### Windows installer build
 

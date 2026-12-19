@@ -51,6 +51,21 @@ if ($prod -match '"quality"\s*:') {
   throw "Merged product.json must omit quality (OSS packaging and compile-cache skip)"
 }
 
+# @vscode/ripgrep postinstall uses api.github.com unless the zip is already cached.
+# Prefetch from the GitHub release download URL so CI is not blocked by unauthenticated 403s.
+if (-not $env:GITHUB_TOKEN -and $env:GH_TOKEN) {
+  $env:GITHUB_TOKEN = $env:GH_TOKEN
+}
+$rgCache = Join-Path $env:TEMP "vscode-ripgrep-cache-1.17.1"
+$rgAsset = "ripgrep-v15.0.1-x86_64-pc-windows-msvc.zip"
+New-Item -ItemType Directory -Force -Path $rgCache | Out-Null
+$rgDest = Join-Path $rgCache $rgAsset
+if (-not (Test-Path $rgDest) -or ((Get-Item $rgDest).Length -lt 100000)) {
+  $rgUrl = "https://github.com/microsoft/ripgrep-prebuilt/releases/download/v15.0.1/$rgAsset"
+  Write-Host "Prefetching $rgAsset for @vscode/ripgrep"
+  Invoke-WebRequest -Uri $rgUrl -OutFile $rgDest
+}
+
 Push-Location $Cache
 try {
   corepack enable | Out-Null
