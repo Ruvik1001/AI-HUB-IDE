@@ -7,7 +7,9 @@
 | Этап | Статус | SHA аудита | CI |
 |------|--------|------------|----|
 | 00 | DONE | n/a | n/a |
-| 01 | IN PROGRESS | `d760f6f6b1e76a6f369519453417dde1d5849976` | CI 50415706741; Overlay 50415706621 |
+| 01 | DONE | docs commit `1cc462907f3ff7524ff938bd3c7fbd84a633c414` (аудит стартовал с `d760f6f`) | CI [50420547769](https://github.com/Ruvik1001/AI-HUB-IDE/actions/runs/50420547769); Overlay [50420547702](https://github.com/Ruvik1001/AI-HUB-IDE/actions/runs/50420547702) |
 | 02–09 | NOT STARTED | | |
 
-SHA commit документов и run ID после push будут записаны отдельно. Этап 01 не DONE до успешного CI.
+Push: https://github.com/Ruvik1001/AI-HUB-IDE/commit/1cc462907f3ff7524ff938bd3c7fbd84a633c414
+
+Последующий commit только с этими ID проверяется на своём SHA.
