@@ -28,7 +28,7 @@ const SKIP_DIR = new Set([
   "extensions",
 ]);
 
-const EXT = /\.(js|ts|json|html|xml|desktop|iss|txt|md)$/i;
+const EXT = /\.(js|ts|json|html|xml|css|desktop|iss|txt|md)$/i;
 
 let filesChanged = 0;
 let hits = 0;
