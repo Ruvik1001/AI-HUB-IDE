@@ -9,9 +9,9 @@ AI-HUB IDE (and the bundled extension) update **independently** of the AI-HUB Pl
 | Client | Version | Min API surface | Auth | Notes |
 |--------|---------|-----------------|------|-------|
 | Extension | `0.6.0` (prev best-effort `0.5.4`) | `/api/v1` | JWT in SecretStorage; refresh + logout revoke | Provider secrets server-side only |
-| IDE product | `0.2.1-preview` (`IDE_VERSION`) | `/api/v1` via extension | — | Independent of Backend; not equal to Code-OSS pin |
+| IDE product | `0.2.2-preview` (`IDE_VERSION`) | `/api/v1` via extension | — | Independent of Backend; not equal to Code-OSS pin |
 | Host (recommended) | Code-OSS `1.151.0` | `engines.vscode ^1.90.0` | — | Node 24.22.3 / Electron 43.8.13; pin ≠ IDE version |
-| Hub product | `0.2.0`–`0.3.99` | `/api/v1` | — | Current RC `0.3.0-pilot` |
+| Hub product | `0.2.0`–`0.3.99` | `/api/v1` | — | Current RC `0.3.1-pilot` |
 | Local Runtime | `0.1.0` | loopback runtime API `1.0.0` | device token | Independent of IDE product version |
 | Live probes | — | `/livez`, `/readyz`, `/health` | none | Connection diagnostics |
 | Capabilities | — | `/api/v1/product/capabilities` (+ `contract` block) | JWT | Gates UI actions |
@@ -20,8 +20,8 @@ AI-HUB IDE (and the bundled extension) update **independently** of the AI-HUB Pl
 
 | Pair | Hub | Extension | Host | Evidence label |
 |------|-----|-----------|------|----------------|
-| current ↔ current | `0.3.0-pilot` | `0.6.0` | `1.151.0` | `contract_unit` |
-| current Hub ↔ previous IDE | `0.3.0-pilot` | `0.5.4` | `>=1.90.0` | `matrix_policy` |
+| current ↔ current | `0.3.1-pilot` | `0.6.0` | `1.151.0` | `contract_unit` |
+| current Hub ↔ previous IDE | `0.3.1-pilot` | `0.5.4` | `>=1.90.0` | `matrix_policy` |
 | new IDE ↔ oldest Hub | `0.2.0` | `0.6.0` | `1.151.0` | `matrix_policy` |
 
 ## Expand / contract

@@ -1,15 +1,15 @@
-# AI-HUB IDE 0.2.1-preview notes
+# AI-HUB IDE 0.2.2-preview notes
 
 Preview overlay / extension package. Not a Stable desktop distribution.
 
-- IDE product version: `0.2.1-preview`
+- IDE product version: `0.2.2-preview`
 - Extension: `ai-hub.ai-hub` `0.6.0`
 - Code-OSS pin: `1.151.0`
-- Hub compatibility: `0.3.0-pilot` on `/api/v1`
+- Hub compatibility: `0.3.1-pilot` on `/api/v1`
 - Local Runtime: `0.1.0`
 
-Copilot payload is stripped. Chat/onboarding commands open AI-HUB chat. Overlay CI greps leftover VS Code / Copilot product copy. Local Runtime detect/start and consented model download are available from the IDE. Chat can select a local model; inference stays in Runtime.
+Built-in Copilot/Chat chrome is disabled. Chat/onboarding commands open AI-HUB chat. Overlay CI greps leftover VS Code / Copilot product copy. Prompt translation uses the authenticated Local Runtime client. Local Runtime detect/start and consented model download are available from the IDE. Chat can select a local model; inference stays in Runtime.
 
-Self-signed update/Authenticode/GPG keys may sign preview artifacts. Checksums are recorded after manifest signing. The earlier `ide-v0.2.0-preview+oss.1.151.0` GitHub Release is left in place and must not be overwritten; its post-publish checksum verify failed because `release.json` was signed after `SHA256SUMS.txt`. Stable still requires claimed installers and clean VM smoke. Desktop installers are not claimed. Open VSX is not published.
+Self-signed update/Authenticode/GPG keys may sign preview artifacts. Checksums are recorded after manifest signing. Earlier tags `ide-v0.1.0-preview+oss.1.151.0`, `ide-v0.2.0-preview+oss.1.151.0`, and `ide-v0.2.1-preview+oss.1.151.0` stay published and must not be overwritten. Stable still requires claimed installers and clean VM smoke. Desktop installers are not claimed. Open VSX is not published.
 
 Russian: [RELEASE_NOTES.ru.md](RELEASE_NOTES.ru.md).
