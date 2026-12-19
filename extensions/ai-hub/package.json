@@ -32,7 +32,7 @@
     "onCommand:aihub.setupWizard",
     "onCommand:aihub.localAiManager"
   ],
-  "main": "./out/extension.js",
+  "main": "./out/src/extension.js",
   "contributes": {
     "viewsContainers": {
       "activitybar": [
@@ -252,11 +252,13 @@
     "lint": "tsc -p . --noEmit",
     "test": "npm run compile && node --test out/test/*.test.js",
     "typecheck": "tsc -p . --noEmit",
-    "package": "npm run compile && npm test && npx --yes @vscode/vsce package --no-dependencies"
+    "package": "npm test && vsce package --no-dependencies && node ../../scripts/verify-vsix.mjs",
+    "verify:vsix": "node ../../scripts/verify-vsix.mjs"
   },
   "devDependencies": {
     "@types/vscode": "^1.90.0",
     "@types/node": "^20.0.0",
+    "@vscode/vsce": "3.7.1",
     "typescript": "^5.6.3"
   }
 }

@@ -22,6 +22,12 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - name: Package VSIX from lockfile
+        run: npx --no-install vsce package --no-dependencies
+      - name: Verify VSIX contents
+        run: node ../../scripts/verify-vsix.mjs
+      - name: Extension npm audit (high+)
+        run: npm audit --audit-level=high
 
   gallery-security:
     runs-on: ubuntu-latest

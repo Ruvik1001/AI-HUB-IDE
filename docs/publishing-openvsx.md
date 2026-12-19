@@ -23,7 +23,8 @@
 ```bash
 cd extensions/ai-hub
 npm ci
-npm run package   # produces ai-hub-*.vsix via @vscode/vsce
+npm run package   # produces ai-hub-*.vsix via local @vscode/vsce and verifies contents
+node ../../scripts/verify-vsix.mjs
 ```
 
 6. Publish:

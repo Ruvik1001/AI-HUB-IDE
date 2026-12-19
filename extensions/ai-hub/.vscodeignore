@@ -4,7 +4,6 @@ src/**
 test/**
 node_modules/**
 out/test/**
-out/src/**
 **/*.ts
 **/*.map
 **/.gitignore
@@ -12,5 +11,19 @@ out/src/**
 **/*.vsix
 ai-hub-factory-*.vsix
 .git/**
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+id_rsa
+id_ed25519
+secrets/**
+**/credentials.json
+**/.git/**
+package-lock.json
+npm-debug.log
 *.md
 !README.md
+!CHANGELOG.md

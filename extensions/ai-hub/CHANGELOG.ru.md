@@ -1,5 +1,13 @@
 # Changelog — ai-hub.ai-hub
 
+## 0.5.4
+
+- Поле `main` указывает на выход TypeScript `./out/src/extension.js`
+- В VSIX входят скомпилированные runtime-модули `out/src`; тесты, исходники, lockfile и секреты исключены
+- В пакет входят `LICENSE` и `ThirdPartyNotices.txt`
+- Упаковщик закреплён как точная версия `@vscode/vsce@3.7.1`; `npm run package` вызывает локальный бинарник
+- CI regression gate собирает VSIX из lockfile и проверяет состав архива
+
 ## 0.5.3
 
 - Проверка совместимости хоста при старте (`engines.vscode` vs версия редактора)

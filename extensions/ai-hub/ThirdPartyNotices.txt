@@ -1,0 +1,27 @@
+THIRD-PARTY SOFTWARE NOTICES AND INFORMATION
+AI-HUB extension (ai-hub.ai-hub)
+
+This VSIX redistributes the compiled AI-HUB extension only. It does not
+bundle Code-OSS, Electron, Chromium, Node.js, or npm production dependencies
+(`vsce package --no-dependencies`). Dev-only packager tooling is not included.
+
+=============================================================================
+AI-HUB extension
+=============================================================================
+MIT License
+Copyright (c) 2026 AI-HUB IDE contributors
+
+See LICENSE packaged with this extension.
+
+=============================================================================
+Host editor (not redistributed in this VSIX)
+=============================================================================
+The extension runs inside a compatible VS Code / Code-OSS host. AI-HUB IDE
+is a separate Code-OSS distribution; see the IDE repository LICENSE and
+ThirdPartyNotices.txt. The extension is not a Microsoft product and is not
+affiliated with Microsoft. It does not use the Visual Studio Marketplace.
+
+=============================================================================
+NOT MICROSOFT PRODUCT
+=============================================================================
+AI-HUB is not Visual Studio Code and is not affiliated with Microsoft.
