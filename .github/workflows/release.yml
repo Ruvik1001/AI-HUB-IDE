@@ -126,7 +126,6 @@ jobs:
           node scripts/assemble-release.mjs
           cp extensions/ai-hub/ai-hub-*.vsix dist-artifacts/release/
           cp LICENSE dist-artifacts/release/LICENSE
-          (cd dist-artifacts/release && sha256sum $(find . -type f ! -name SHA256SUMS.txt | sed 's|^\./||') > SHA256SUMS.txt)
 
       - name: Sign release manifest when key present
         env:
@@ -135,10 +134,11 @@ jobs:
         run: |
           if [ -z "$UPDATE_SIGNING_KEY_PEM" ]; then
             echo "No signing key — leaving unsigned-preview"
-            exit 0
+          else
+            node scripts/sign-release-file.mjs dist-artifacts/release/release.json
+            node scripts/verify-update-manifest.mjs --file dist-artifacts/release/release.json
           fi
-          node scripts/sign-release-file.mjs dist-artifacts/release/release.json
-          node scripts/verify-update-manifest.mjs --file dist-artifacts/release/release.json
+          (cd dist-artifacts/release && sha256sum $(find . -type f ! -name SHA256SUMS.txt | sed 's|^\./||') > SHA256SUMS.txt)
 
       - name: Refuse Open VSX publish without publisher authorization
         run: |

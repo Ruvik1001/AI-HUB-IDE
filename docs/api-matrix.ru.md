@@ -9,7 +9,7 @@ AI-HUB IDE (и bundled расширение) обновляются **незав
 | Client | Version | Min API surface | Auth | Notes |
 |--------|---------|-----------------|------|-------|
 | Extension | `0.6.0` (prev best-effort `0.5.4`) | `/api/v1` | JWT в SecretStorage; refresh + logout revoke | Секреты провайдеров только на сервере |
-| IDE product | `0.2.0-preview` (`IDE_VERSION`) | `/api/v1` через extension | — | Независимо от Backend; не равно pin Code-OSS |
+| IDE product | `0.2.1-preview` (`IDE_VERSION`) | `/api/v1` через extension | — | Независимо от Backend; не равно pin Code-OSS |
 | Host (рекомендуемый) | Code-OSS `1.151.0` | `engines.vscode ^1.90.0` | — | Node 24.22.3 / Electron 43.8.13; pin ≠ версия IDE |
 | Hub product | `0.2.0`–`0.3.99` | `/api/v1` | — | Текущий RC `0.3.0-pilot` |
 | Local Runtime | `0.1.0` | loopback runtime API `1.0.0` | device token | Независимо от версии продукта IDE |
