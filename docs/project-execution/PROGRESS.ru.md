@@ -55,9 +55,26 @@
 | CI / Overlay | [50504223679](https://github.com/Ruvik1001/AI-HUB-IDE/actions/runs/50504223679) / [50504223731](https://github.com/Ruvik1001/AI-HUB-IDE/actions/runs/50504223731) **success** |
 | Overlay grep | clean на linux-x64 и windows-x64 |
 | Тесты расширения | 56 passed |
-| Версии | IDE `0.2.0-preview`, расширение `0.6.0`, Hub `0.3.0-pilot` |
+| Версии | IDE `0.2.1-preview`, расширение `0.6.0`, Hub `0.3.0-pilot` |
 | Локальный чат | model `local` вызывает loopback Runtime; inference не идёт в Extension Host |
 | Подпись | самоподписанные secrets есть; Stable запрещён без claimed installer и clean VM smoke |
 | Предыдущий preview | `ide-v0.1.0-preview+oss.1.151.0` опубликован и не перезаписывается |
+
+Этот docs commit фиксирует ID и проверяется на своём SHA.
+
+## Закрытие preview-релиза
+
+| Поле | Значение |
+|------|----------|
+| SHA релиза | `c2e78995fcce6be2fdd0743e3f75df26f18a410f` |
+| CI / Overlay | [50507021058](https://github.com/Ruvik1001/AI-HUB-IDE/actions/runs/50507021058) / [50507020888](https://github.com/Ruvik1001/AI-HUB-IDE/actions/runs/50507020888) **success** |
+| Release workflow | [50507295213](https://github.com/Ruvik1001/AI-HUB-IDE/actions/runs/50507295213) **success** |
+| Preview URL | https://github.com/Ruvik1001/AI-HUB-IDE/releases/tag/ide-v0.2.1-preview+oss.1.151.0 |
+| Подпись | `release.json` подписан; `verify-update-manifest` OK после re-download; checksums после подписи |
+| Overlay grep | clean |
+| Load path | Load в Local AI Manager + mapping catalog-id на Hub `93c59bd` |
+| Сохранённые tags | `ide-v0.1.0-preview+oss.1.151.0` не перемещался. `ide-v0.2.0-preview+oss.1.151.0` оставлен опубликованным; workflow упал на checksum и не перезаписывался |
+| Stable | отказ без claimed installer и clean VM smoke |
+| Dedicated server | BLOCKED; утёкший пароль не использовался |
 
 Этот docs commit фиксирует ID и проверяется на своём SHA.
