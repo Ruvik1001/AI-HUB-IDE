@@ -91,6 +91,7 @@ done
 if [[ -n "$PAYLOAD" ]]; then
   node "$ROOT/scripts/strip-copilot-payload.mjs" "$PAYLOAD"
   node "$ROOT/scripts/apply-core-branding.mjs" "$PAYLOAD"
+  node "$ROOT/scripts/hide-builtin-ai-chrome.mjs" "$PAYLOAD"
   node "$ROOT/scripts/grep-packaged-ui.mjs" "$PAYLOAD"
   test -f "$PAYLOAD/resources/app/extensions/ai-hub/package.json"
 fi

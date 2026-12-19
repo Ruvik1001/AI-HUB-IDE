@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 /**
- * Remove Copilot runtime leftovers from a packaged Code-OSS payload or source cache.
- * Covers the chat extension folder, SDK/runtime dirs, copilot-shim, and installer ISS.
+ * Remove the Copilot chat extension and installer leftovers.
+ *
+ * Code-OSS 1.151.0 still compiles and boots workbench modules under
+ * src/vs/platform/agentHost/node/copilot and @microsoft/copilot-sdk.
+ * Deleting those paths breaks compile; they are not the user-facing Copilot UI.
  */
 import { existsSync, readdirSync, rmSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -12,16 +15,21 @@ if (!payloadRoot) {
   process.exit(1);
 }
 
+const isSourceCache =
+  existsSync(join(payloadRoot, "src", "vs")) && existsSync(join(payloadRoot, "package.json"));
+
 const relativeCandidates = [
   ["resources", "app", "extensions", "copilot"],
   ["extensions", "copilot"],
   ["resources", "app", "node_modules", "@github", "copilot"],
-  ["resources", "app", "node_modules", "@microsoft", "copilot-sdk"],
-  ["resources", "app", "node_modules.asar.unpacked", "copilot"],
   ["bin", "copilot-shim"],
   ["resources", "app", "bin", "copilot-shim"],
   ["tools", "copilot.iss"],
 ];
+
+if (!isSourceCache) {
+  relativeCandidates.push(["resources", "app", "node_modules", "@microsoft", "copilot-sdk"]);
+}
 
 let removed = 0;
 for (const parts of relativeCandidates) {
@@ -42,15 +50,17 @@ function walkRemoveNamed(root, names, depth = 0) {
     return;
   }
   for (const name of entries) {
+    const lower = name.toLowerCase();
     const full = join(root, name);
-    if (names.has(name.toLowerCase()) || name.toLowerCase() === "copilot.iss") {
+    const isCopilotExtensionDir = lower === "copilot" && /(?:^|[\\/])extensions[\\/]copilot$/i.test(full);
+    if (isCopilotExtensionDir || names.has(lower) || lower === "copilot.iss") {
       rmSync(full, { recursive: true, force: true });
       console.log(`stripped Copilot path → ${full}`);
       removed += 1;
       continue;
     }
     try {
-      if (statSync(full).isDirectory() && !name.startsWith(".")) {
+      if (statSync(full).isDirectory() && !name.startsWith(".") && name !== "node_modules") {
         walkRemoveNamed(full, names, depth + 1);
       }
     } catch {
@@ -59,7 +69,9 @@ function walkRemoveNamed(root, names, depth = 0) {
   }
 }
 
-walkRemoveNamed(payloadRoot, new Set(["copilot", "copilot-sdk", "copilot-shim"]));
+// Never walk-delete directories named "copilot": that removes compile/runtime
+// agentHost modules. Only extension/shim/iss leftovers are named-stripped.
+walkRemoveNamed(payloadRoot, new Set(["copilot-shim"]));
 
 const leftover = [
   resolve(payloadRoot, "resources", "app", "extensions", "copilot"),
@@ -68,6 +80,10 @@ const leftover = [
 if (leftover.length) {
   console.error("strip-copilot-payload: Copilot extension still present");
   process.exit(1);
+}
+
+if (isSourceCache) {
+  console.log("strip-copilot-payload: kept compile-required agentHost/copilot modules in source cache");
 }
 
 if (removed === 0) {

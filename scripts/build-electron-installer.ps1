@@ -96,6 +96,8 @@ try {
   if ($LASTEXITCODE -ne 0) { throw "failed to strip Copilot from Windows payload" }
   node "$Root\scripts\apply-core-branding.mjs" $payloadRoot
   if ($LASTEXITCODE -ne 0) { throw "failed to brand Windows payload" }
+  node "$Root\scripts\hide-builtin-ai-chrome.mjs" $payloadRoot
+  if ($LASTEXITCODE -ne 0) { throw "failed to hide built-in AI chrome in Windows payload" }
   node "$Root\scripts\grep-packaged-ui.mjs" $payloadRoot
   if ($LASTEXITCODE -ne 0) { throw "packaged UI still contains VS Code/Copilot strings" }
   $aiHubPayload = Join-Path $payloadRoot "resources\app\extensions\ai-hub\package.json"
