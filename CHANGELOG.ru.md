@@ -10,6 +10,7 @@
 - OSS-дистрибутив не помечается `quality: stable` (этот путь требует AppX context-menu metadata)
 - `signtool.exe` из Windows SDK добавляется в PATH, чтобы unsigned-preview упаковка завершалась без Authenticode secrets
 - Поле `quality` не задаётся, чтобы Code-OSS пропускал генерацию Node compile-cache (она запускает упакованный GUI)
+- Загрузки `@vscode/ripgrep` аутентифицируются и предзагружают prebuilt-архив, чтобы `pnpm install` установщика не падал на unauthenticated API 403
 
 ### Сборка Windows installer
 
