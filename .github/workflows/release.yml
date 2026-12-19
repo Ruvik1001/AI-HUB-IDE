@@ -188,4 +188,4 @@ jobs:
           mkdir -p /tmp/ide-release
           gh release download "$TAG" --dir /tmp/ide-release
           (cd /tmp/ide-release && sha256sum -c SHA256SUMS.txt)
-          test -f /tmp/ide-release/ai-hub-0.5.4.vsix
+          test -f /tmp/ide-release/ai-hub-0.6.0.vsix

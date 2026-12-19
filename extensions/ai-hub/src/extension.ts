@@ -61,7 +61,7 @@ export function activate(context: vscode.ExtensionContext) {
   const getConv = () => context.workspaceState.get<string>(CONV_KEY);
   const setConv = (id: string | undefined) => context.workspaceState.update(CONV_KEY, id);
 
-  const chatProvider = new ChatViewProvider(context, { getConv, setConv });
+  const chatProvider = new ChatViewProvider(context, { getConv, setConv }, output);
   setBridgeChat(chatProvider);
   setBridgeStatusListener((online, detail) => setBridgeStatus(online, detail));
 
@@ -272,11 +272,13 @@ export function activate(context: vscode.ExtensionContext) {
           updated.default_session_mode,
           vscode.ConfigurationTarget.Global
         );
-        await cfg().update(
-          "modelPref",
-          updated.preferred_model_tier,
-          vscode.ConfigurationTarget.Global
-        );
+        if (cfg().get<string>("modelPref") !== "local") {
+          await cfg().update(
+            "modelPref",
+            updated.preferred_model_tier,
+            vscode.ConfigurationTarget.Global
+          );
+        }
         await cfg().update("thinking", updated.thinking_level, vscode.ConfigurationTarget.Global);
         chatProvider.post({
           type: "prefs",

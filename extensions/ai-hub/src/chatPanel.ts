@@ -16,6 +16,7 @@ import { handleSlash } from "./slashCommands";
 import { formatCostFooter, timelineFromToolTrace } from "./taskTimeline";
 import { buildWebviewHtml } from "./webviewHtml";
 import { maybeTranslatePrompt, maybeTranslateReply } from "./promptTranslate";
+import { chatViaLocalRuntime } from "./localChat";
 
 function workspaceRoot(): string | undefined {
   return vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
@@ -40,7 +41,8 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
 
   constructor(
     private readonly context: vscode.ExtensionContext,
-    private readonly host: ChatHost
+    private readonly host: ChatHost,
+    private readonly output?: vscode.OutputChannel
   ) {}
 
   resolveWebviewView(
@@ -597,7 +599,7 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
       if (ensureToken()) {
         const patch: Record<string, string> = {};
         if (mode) patch.default_session_mode = mode;
-        if (model) patch.preferred_model_tier = model;
+        if (model && model !== "local") patch.preferred_model_tier = model;
         if (think) patch.thinking_level = think;
         if (Object.keys(patch).length) {
           await api("PUT", "/api/v1/me/prefs", patch);
@@ -688,7 +690,8 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
   private async send(raw: string) {
     const text = raw.trim();
     if (!text || this.busy) return;
-    if (!ensureToken()) return;
+    const modelPrefEarly = cfg().get<string>("modelPref") || "auto";
+    if (modelPrefEarly !== "local" && !ensureToken()) return;
 
     if (text.startsWith("/")) {
       const parts = text.slice(1).split(/\s+/);
@@ -711,7 +714,10 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
     const modelPref = cfg().get<string>("modelPref") || "auto";
     const thinking = cfg().get<string>("thinking") || "auto";
     const agentId = this.context.workspaceState.get<string>(AGENT_KEY) || "";
-    const translated = await maybeTranslatePrompt(text);
+    const translated =
+      modelPref === "local"
+        ? { text, translated: false as const }
+        : await maybeTranslatePrompt(text);
     const outbound = translated.translated ? translated.text : text;
     const message = selection
       ? `${outbound}\n\n\`\`\`\n${selection.slice(0, 4000)}\n\`\`\``
@@ -756,24 +762,36 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
       ],
     });
     try {
-      const data = await api(
-        "POST",
-        "/api/v1/chat",
-        {
-          conversation_id: this.host.getConv() || null,
+      let data: Record<string, unknown> = {};
+      if (modelPref === "local") {
+        const output =
+          this.output || vscode.window.createOutputChannel("AI Hub Local Chat");
+        const local = await chatViaLocalRuntime({
+          output,
           message,
-          session_mode: mode,
-          channel: "vscode",
-          auto_route: !agentId,
-          agent_id: agentId || null,
-          model_tier: modelPref === "auto" ? null : modelPref,
-          thinking_level: thinking === "auto" ? null : thinking,
-          ...(cfg().get<string>("userProviderId")
-            ? { user_provider_id: cfg().get<string>("userProviderId") }
-            : {}),
-        },
-        { signal }
-      );
+        });
+        if (!local.ok) throw new Error(local.error);
+        data = { reply: local.reply, tier: "local", model: local.model };
+      } else {
+        data = await api(
+          "POST",
+          "/api/v1/chat",
+          {
+            conversation_id: this.host.getConv() || null,
+            message,
+            session_mode: mode,
+            channel: "vscode",
+            auto_route: !agentId,
+            agent_id: agentId || null,
+            model_tier: modelPref === "auto" ? null : modelPref,
+            thinking_level: thinking === "auto" ? null : thinking,
+            ...(cfg().get<string>("userProviderId")
+              ? { user_provider_id: cfg().get<string>("userProviderId") }
+              : {}),
+          },
+          { signal }
+        );
+      }
       if (data.conversation_id) await this.host.setConv(String(data.conversation_id));
       let reply = String(data.reply || data.detail || "No reply");
       // Client safety net: never show raw tool markup if API missed a strip

@@ -159,6 +159,17 @@ export class LocalRuntimeClient {
     return this.postAuth(`/v1/models/install/${encodeURIComponent(jobId)}/cancel`, {});
   }
 
+  async chatCompletions(body: {
+    model?: string;
+    messages: Array<{ role: string; content: string }>;
+  }): Promise<{ ok: true; body: Record<string, unknown> } | { ok: false; error: string }> {
+    return this.postAuth("/v1/chat/completions", {
+      model: body.model || null,
+      messages: body.messages,
+      stream: false,
+    });
+  }
+
   private async getPublic(path: string) {
     return this.request("GET", path, { auth: false });
   }

@@ -10,7 +10,7 @@ Command **AI Hub: Setup Wizard** — URL → TLS/reachability → sign-in (passw
 
 | Surface | How |
 |---------|-----|
-| Chat | Activity bar webview — Markdown, code highlight, tables, copy, attachments, mode/model/agent, stop/retry |
+| Chat | Activity bar webview — Markdown, code highlight, tables, copy, attachments, mode/model/agent, stop/retry. Model `local` calls loopback Runtime; Extension Host never loads weights |
 | Context / cost | Explicit context bar + usage/cost footer from Hub |
 | Agent timeline | Plan / tools / approvals / errors / summary from `tool_trace` |
 | Diff-first edits | Pending edits UI — accept/reject file or hunk; no silent apply |
