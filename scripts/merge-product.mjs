@@ -35,14 +35,10 @@ const upstream = JSON.parse(upstreamText);
 const overlay = JSON.parse(readFileSync(overlayPath, "utf8"));
 const merged = { ...upstream, ...overlay };
 
-// Independent OSS distribution: do not claim Microsoft stable/AppX packaging.
-if (merged.quality === "stable" || merged.quality === "insider") {
-  delete merged.quality;
-}
-if (merged.quality === "stable" || merged.quality === "insider") {
-  console.error("merge-product: quality must not be stable/insider without AppX metadata");
-  process.exit(1);
-}
+// Independent OSS distribution has no Microsoft quality channel.
+// A truthy quality also enables Node compile-cache generation, which launches
+// the packaged GUI and times out on the Windows installer runner.
+delete merged.quality;
 
 delete merged.defaultChatAgent;
 delete merged.trustedExtensionAuthAccess;
@@ -75,8 +71,8 @@ if (!text.includes("AI-HUB IDE") || !text.includes("open-vsx.org")) {
   console.error("merge-product: branding or Open VSX gallery missing");
   process.exit(1);
 }
-if (/"quality"\s*:\s*"(stable|insider)"/.test(text)) {
-  console.error("merge-product: merged product.json still claims stable/insider");
+if (/"quality"\s*:/.test(text)) {
+  console.error("merge-product: merged product.json must omit quality");
   process.exit(1);
 }
 
