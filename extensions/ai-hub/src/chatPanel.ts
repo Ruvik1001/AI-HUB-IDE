@@ -717,7 +717,7 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
     const translated =
       modelPref === "local"
         ? { text, translated: false as const }
-        : await maybeTranslatePrompt(text);
+        : await maybeTranslatePrompt(text, this.output);
     const outbound = translated.translated ? translated.text : text;
     const message = selection
       ? `${outbound}\n\n\`\`\`\n${selection.slice(0, 4000)}\n\`\`\``
@@ -807,7 +807,7 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
           "The model attempted a tool call as plain text. Switch Mode=Agent, run «AI Hub: Start PC Bridge», retry.";
       }
       if (translated.translated) {
-        reply = await maybeTranslateReply(reply);
+        reply = await maybeTranslateReply(reply, this.output);
       }
       const reasoning = String(data.reasoning || "").trim();
       if (reasoning) {
