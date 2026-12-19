@@ -44,35 +44,44 @@ try {
     pnpm install --frozen-lockfile 2>&1 | Tee-Object -FilePath $Log
     if ($LASTEXITCODE -ne 0) { throw "pnpm install failed — see $Log" }
   }
-  # Upstream packaging task names evolve; resolve then run.
+  # User-setup requires a previously built client payload (vscode-win32-x64).
+  # Do not treat a plain editor binary as an installer.
   $tasks = pnpm run gulp --tasks-simple 2>&1 | Out-String
-  $candidate = @(
-    "vscode-win32-x64-user-setup",
-    "vscode-win32-x64-system-setup",
-    "vscode-win32-x64-min",
-    "vscode-win32-x64"
-  ) | Where-Object { $tasks -match [regex]::Escape($_) } | Select-Object -First 1
-  if (-not $candidate) {
-    throw "No win32-x64 gulp packaging task found. Dump saved to log."
+  if ($tasks -notmatch [regex]::Escape("vscode-win32-x64")) {
+    throw "No vscode-win32-x64 gulp payload task found. Dump saved to log."
   }
-  Write-Host "Running gulp $candidate …"
-  pnpm run gulp $candidate 2>&1 | Tee-Object -FilePath $Log -Append
-  if ($LASTEXITCODE -ne 0) { throw "gulp $candidate failed — see $Log" }
+  Write-Host "Running gulp vscode-win32-x64 …"
+  pnpm run gulp vscode-win32-x64 2>&1 | Tee-Object -FilePath $Log -Append
+  if ($LASTEXITCODE -ne 0) { throw "gulp vscode-win32-x64 failed — see $Log" }
+
+  $setupTask = $null
+  foreach ($t in @("vscode-win32-x64-user-setup", "vscode-win32-x64-system-setup")) {
+    if ($tasks -match [regex]::Escape($t)) { $setupTask = $t; break }
+  }
+  if (-not $setupTask) {
+    throw "No win32-x64 Inno setup gulp task found after payload build."
+  }
+  Write-Host "Running gulp $setupTask …"
+  pnpm run gulp $setupTask 2>&1 | Tee-Object -FilePath $Log -Append
+  if ($LASTEXITCODE -ne 0) { throw "gulp $setupTask failed — see $Log" }
 } finally {
   Pop-Location
 }
 
-# Collect setup artifacts (Inno output locations vary by gulp task)
+# Collect Inno setup EXEs only. Reject Code.exe / product binaries.
 $patterns = @(
-  (Join-Path $Cache ".build\win32-x64\**\*.exe"),
-  (Join-Path $Cache "VSCode-win32-x64\**\*.exe"),
-  (Join-Path $Root ".build\win32-x64\**\*.exe")
+  (Join-Path $Cache ".build\win32-x64\**\*Setup*.exe"),
+  (Join-Path $Cache ".build\win32-x64\**\*setup*.exe"),
+  (Join-Path $Cache "VSCode-win32-x64\**\*Setup*.exe"),
+  (Join-Path $Root ".build\win32-x64\**\*Setup*.exe")
 )
 $found = @()
 foreach ($p in $patterns) {
   $found += Get-ChildItem -Path $p -ErrorAction SilentlyContinue
 }
-$found = $found | Sort-Object FullName -Unique
+$found = $found | Where-Object {
+  $_.Name -match '(?i)setup' -and $_.Name -notmatch '(?i)^(code|aihub-ide|ai-hub.?ide)\.exe$'
+} | Sort-Object FullName -Unique
 if (-not $found -or $found.Count -eq 0) {
   @"
 # Electron installer status

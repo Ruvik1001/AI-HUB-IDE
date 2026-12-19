@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Сборка Windows installer
+
+- Сначала собирается payload `vscode-win32-x64`, затем Inno user/system setup
+- Берутся только `*Setup*.exe`; обычный бинарник редактора не считается установщиком
+
 ### Release engineering
 
 - Независимая версия продукта IDE `0.1.0-preview` (`IDE_VERSION`); Code-OSS `1.151.0` остаётся pin хоста

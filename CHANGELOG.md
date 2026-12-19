@@ -4,6 +4,11 @@ Extension-specific notes: [`extensions/ai-hub/CHANGELOG.md`](extensions/ai-hub/C
 
 ## [Unreleased]
 
+### Windows installer build
+
+- Build the `vscode-win32-x64` payload before Inno user/system setup
+- Collect only `*Setup*.exe`; a plain editor binary is not treated as an installer
+
 ### Release engineering
 
 - Independent IDE product version `0.1.0-preview` (`IDE_VERSION`); Code-OSS `1.151.0` remains the host pin
