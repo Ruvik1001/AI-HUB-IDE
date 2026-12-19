@@ -13,6 +13,8 @@ Extension-specific notes: [`extensions/ai-hub/CHANGELOG.md`](extensions/ai-hub/C
 - Authenticate `@vscode/ripgrep` GitHub downloads and prefetch the prebuilt archive so installer `pnpm install` is not blocked by unauthenticated API 403s
 - Run `vscode-win32-x64-inno-updater` before Inno setup so `tools/inno_updater.exe` is present in the packaged payload
 - Keep `builtInExtensionsEnabledWithAutoUpdates` as an empty array so the installed CLI can install VSIX packages
+- Keep a required `defaultChatAgent` stub so Code-OSS 1.151.0 onboarding can start the workbench, without GitHub Copilot IDs or endpoints
+- Strip the upstream `extensions/copilot` folder from packaged payloads so the installer does not ship Copilot as a default component
 
 ### Windows installer build
 

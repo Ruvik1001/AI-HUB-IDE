@@ -8,7 +8,7 @@
 | Connect to AI-HUB API | No | URL + auth + health/compat | Extension commands + SecretStorage |
 | Provider credentials in IDE | N/A | Forbidden in plaintext | Server-side hub secrets; IDE stores only hub JWT in SecretStorage |
 | Auto-update to Microsoft channel | VS Code only | Own / disabled | Disable Microsoft update endpoints |
-| Copilot default agent in product.json | Present in upstream product.json snippet | Must not ship as dependency | Strip `defaultChatAgent` / GitHub Copilot product hooks in overlay |
+| Copilot default agent in product.json | Present in upstream product.json; 1.151.0 also packages `extensions/copilot` | Must not ship as dependency | Keep a required non-Copilot `defaultChatAgent` stub (onboarding asserts the object) and strip `extensions/copilot` from the packaged payload |
 | Core UI patches | — | Prefer none | Extension views first; patches/ only if no API |
 | Multi-platform installers | Upstream CI | Later | Document matrix; claim only tested hosts |
 

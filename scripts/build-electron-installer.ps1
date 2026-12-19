@@ -50,6 +50,12 @@ if ($prod -notmatch "AI-HUB IDE") { throw "Branding missing" }
 if ($prod -match '"quality"\s*:') {
   throw "Merged product.json must omit quality (OSS packaging and compile-cache skip)"
 }
+if ($prod -match 'GitHub\.copilot') {
+  throw "Merged product.json still contains GitHub Copilot product hooks"
+}
+if ($prod -notmatch 'aihub\.disabled-chat-agent') {
+  throw "Merged product.json missing required defaultChatAgent stub"
+}
 
 # @vscode/ripgrep postinstall uses api.github.com unless the zip is already cached.
 # Prefetch from the GitHub release download URL so CI is not blocked by unauthenticated 403s.
@@ -84,6 +90,14 @@ try {
   Write-Host "Running gulp vscode-win32-x64 …"
   pnpm run gulp vscode-win32-x64 2>&1 | Tee-Object -FilePath $Log -Append
   if ($LASTEXITCODE -ne 0) { throw "gulp vscode-win32-x64 failed — see $Log" }
+
+  $payloadRoot = Join-Path (Split-Path -Parent $Cache) "VSCode-win32-x64"
+  node "$Root\scripts\strip-copilot-payload.mjs" $payloadRoot
+  if ($LASTEXITCODE -ne 0) { throw "failed to strip Copilot from Windows payload" }
+  $aiHubPayload = Join-Path $payloadRoot "resources\app\extensions\ai-hub\package.json"
+  if (-not (Test-Path $aiHubPayload)) {
+    throw "bundled ai-hub extension missing from Windows payload"
+  }
 
   # Inno code.iss copies tools\* (inno_updater.exe). Payload packaging does not
   # populate that folder; upstream requires vscode-win32-x64-inno-updater first.
