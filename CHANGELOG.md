@@ -11,7 +11,9 @@ Extension-specific notes: [`extensions/ai-hub/CHANGELOG.md`](extensions/ai-hub/C
 - Local Runtime detect/start, consented model download, and explicit Load from the IDE
 - Opt-in local prompt translation with token-savings metrics; fail open if Runtime is unavailable
 - Wait and monitor modes for durable Hub tasks
-- Independent versions: IDE `0.2.1-preview`, extension `0.6.0`
+- Independent versions: IDE `0.2.2-preview`, extension `0.6.0`
+- Built-in Copilot/Chat chrome is disabled; AI-HUB chat is the IDE chat surface
+- Prompt translation uses the authenticated Local Runtime client
 - Release checksums are computed after manifest signing so `release.json` verifies on re-download
 
 ### Windows installer build
