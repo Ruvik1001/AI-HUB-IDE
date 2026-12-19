@@ -25,7 +25,7 @@ if (-not (Test-Path .cache\vscode\extensions\ai-hub\package.json)) { throw "bund
 $prod = Get-Content .cache\vscode\product.json -Raw
 if ($prod -notmatch "AI-HUB IDE") { throw "branding missing" }
 if ($prod -match "marketplace\.visualstudio\.com") { throw "Marketplace URL leaked" }
-if ($prod -match '"quality"\s*:\s*"(stable|insider)"') { throw "merged product.json must not use quality stable/insider" }
+if ($prod -match '"quality"\s*:') { throw "merged product.json must omit quality" }
 node -e "const p=require('./.cache/vscode/product.json'); if(!Array.isArray(p.builtInExtensions)||p.builtInExtensions.length===0) process.exit(1); if(p.defaultChatAgent) process.exit(1);"
 if ($LASTEXITCODE -ne 0) { throw "merged product.json missing upstream builtInExtensions or still has defaultChatAgent" }
 

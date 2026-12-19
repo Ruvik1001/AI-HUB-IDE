@@ -47,8 +47,8 @@ if (-not $signtoolCmd) {
 $prod = Get-Content (Join-Path $Cache "product.json") -Raw
 if ($prod -match "marketplace\.visualstudio\.com") { throw "Marketplace URL leaked into product.json" }
 if ($prod -notmatch "AI-HUB IDE") { throw "Branding missing" }
-if ($prod -match '"quality"\s*:\s*"(stable|insider)"') {
-  throw "Merged product.json must not use quality stable/insider (AppX packaging requires win32ContextMenu)"
+if ($prod -match '"quality"\s*:') {
+  throw "Merged product.json must omit quality (OSS packaging and compile-cache skip)"
 }
 
 Push-Location $Cache
