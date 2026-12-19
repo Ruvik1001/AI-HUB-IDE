@@ -48,6 +48,7 @@ export function buildWebviewHtml(
       <option value="cheap">cheap</option>
       <option value="standard">standard</option>
       <option value="strong">strong</option>
+      <option value="local">local</option>
     </select>
     <select id="think" title="Think" aria-label="Thinking level" class="secondary-ctl">
       <option value="auto">think</option>

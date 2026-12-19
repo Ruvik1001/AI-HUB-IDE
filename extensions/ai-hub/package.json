@@ -229,8 +229,13 @@
         },
         "aihub.modelPref": {
           "type": "string",
-          "enum": ["auto", "nano", "cheap", "standard", "strong"],
+          "enum": ["auto", "nano", "cheap", "standard", "strong", "local"],
           "default": "auto"
+        },
+        "aihub.localModelId": {
+          "type": "string",
+          "default": "",
+          "description": "Optional Local Runtime model id used when model preference is local. Inference stays in Runtime."
         },
         "aihub.thinking": {
           "type": "string",

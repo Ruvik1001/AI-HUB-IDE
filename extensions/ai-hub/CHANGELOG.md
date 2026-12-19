@@ -3,6 +3,7 @@
 ## 0.6.0
 
 - Local Runtime detect/start, wait/monitor task commands, opt-in prompt translation, BYO provider id, computer-use opt-in
+- Chat model `local` sends the turn to loopback Runtime; inference is not executed in Extension Host
 
 ## 0.5.4
 

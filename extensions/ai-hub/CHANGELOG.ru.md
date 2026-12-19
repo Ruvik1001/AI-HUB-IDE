@@ -3,6 +3,7 @@
 ## 0.6.0
 
 - Detect/start Local Runtime, команды wait/monitor, opt-in перевод промптов, BYO provider id, computer-use opt-in
+- Модель чата `local` отправляет ход в loopback Runtime; inference не выполняется в Extension Host
 
 ## 0.5.4
 
