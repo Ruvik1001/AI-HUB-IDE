@@ -96,6 +96,16 @@ merged.extensionsGallery = overlay.extensionsGallery;
 merged.updateUrl = "";
 merged.enableTelemetry = false;
 
+// Hide Code-OSS built-in Chat/Copilot surfaces. AI-HUB IDE uses the ai-hub webview.
+merged.configurationDefaults = {
+  ...(typeof merged.configurationDefaults === "object" && merged.configurationDefaults
+    ? merged.configurationDefaults
+    : {}),
+  "chat.disableAIFeatures": true,
+  "chat.commandCenter.enabled": false,
+  "chat.titleBar.openInAgentsWindow.enabled": false,
+};
+
 // Overlay historically used an empty built-in list. Keep upstream OSS debug
 // extensions unless the overlay supplies a non-empty replacement.
 if (!Array.isArray(overlay.builtInExtensions) || overlay.builtInExtensions.length === 0) {
@@ -128,6 +138,10 @@ if (text.includes("GitHub.copilot") || text.includes("github.copilot")) {
 }
 if (!text.includes("AI-HUB IDE") || !text.includes("open-vsx.org")) {
   console.error("merge-product: branding or Open VSX gallery missing");
+  process.exit(1);
+}
+if (merged.configurationDefaults?.["chat.disableAIFeatures"] !== true) {
+  console.error("merge-product: built-in chat must stay disabled by default");
   process.exit(1);
 }
 if (/"quality"\s*:/.test(text)) {

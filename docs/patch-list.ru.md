@@ -6,6 +6,6 @@
 |----|---------|----------------------|--------|
 | 0001 | Onboarding, welcome, chat setup, About Code-OSS (`scripts/apply-core-branding.mjs`) | Подписи и команды Chat по умолчанию — core UI, не вклад расширения | Active |
 
-Брендинг по-прежнему сливает overlay `product/product.json` с pin upstream. Упаковка не задаёт `quality`. `defaultChatAgent` остаётся stub без Copilot (`aihub.disabled-chat-agent`), чтобы bundled `ai-hub.ai-hub` можно было обновлять. Команды Chat/onboarding переписываются на `aihub.openChat`. Папки Copilot, SDK/runtime, `copilot-shim` и `copilot.iss` удаляются из payload.
+Брендинг по-прежнему сливает overlay `product/product.json` с pin upstream. Упаковка не задаёт `quality`. `defaultChatAgent` остаётся stub без Copilot (`aihub.disabled-chat-agent`), чтобы bundled `ai-hub.ai-hub` можно было обновлять. Команды Chat/onboarding переписываются на `aihub.openChat`. Встроенный Chat отключается через `chat.disableAIFeatures`; кнопка Agents Window в title bar, welcome-баннер Agents и статус встроенного Chat скрываются. Расширение Copilot, `copilot-shim` и `copilot.iss` удаляются; модули `agentHost` Copilot, нужные для compile, остаются в source cache. Брендинг не трогает CSP-hashed HTML webview, иначе bootstrap чата блокируется.
 
 CI gate: `node scripts/grep-packaged-ui.mjs` по брендированным деревьям / packaged UI.

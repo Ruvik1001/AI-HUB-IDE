@@ -66,6 +66,11 @@
   "updateUrl": "",
   "enableTelemetry": false,
   "builtInExtensions": [],
+  "configurationDefaults": {
+    "chat.disableAIFeatures": true,
+    "chat.commandCenter.enabled": false,
+    "chat.titleBar.openInAgentsWindow.enabled": false
+  },
   "aihubNotMicrosoftProduct": true,
   "aihubBrandingDisclaimer": "AI-HUB IDE is an independent Code - OSS distribution. It is not affiliated with Microsoft and does not use the Microsoft extension marketplace."
 }

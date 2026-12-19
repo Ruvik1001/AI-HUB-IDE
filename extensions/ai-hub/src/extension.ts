@@ -49,6 +49,34 @@ function workspaceRoot(): string | undefined {
   return vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
 }
 
+function isAiHubIde(): boolean {
+  return /AI-HUB/i.test(vscode.env.appName);
+}
+
+async function adoptAiHubChatSurface(chatProvider: ChatViewProvider): Promise<void> {
+  if (!isAiHubIde()) return;
+  try {
+    const config = vscode.workspace.getConfiguration();
+    const hide = async (key: string, value: boolean) => {
+      if (config.get<boolean>(key) !== value) {
+        await config.update(key, value, vscode.ConfigurationTarget.Global);
+      }
+    };
+    await hide("chat.disableAIFeatures", true);
+    await hide("chat.commandCenter.enabled", false);
+    await hide("chat.titleBar.openInAgentsWindow.enabled", false);
+  } catch {
+    // Older hosts may not expose the built-in chat setting.
+  }
+  try {
+    await vscode.commands.executeCommand("workbench.action.closeAuxiliaryBar");
+  } catch {
+    // Auxiliary bar may already be hidden.
+  }
+  chatProvider.reveal();
+  void vscode.commands.executeCommand("workbench.view.extension.aihub");
+}
+
 export function activate(context: vscode.ExtensionContext) {
   initAuth(context);
   setBridgeExtensionPath(context.extensionPath);
@@ -80,6 +108,7 @@ export function activate(context: vscode.ExtensionContext) {
   });
 
   void (async () => {
+    await adoptAiHubChatSurface(chatProvider);
     await runStartupCompatChecks(context, output);
     await loadStoredAuth();
     if (token() && hasRefresh()) {

@@ -1,5 +1,6 @@
 ﻿{
-    "applied_at":  "2026-12-18T22:02:35.9633842Z",
-    "upstream_head":  "b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97",
-    "product_sha256":  "babf35807fd14062a5319fec533272efd48cea7e70d7d409137f066d2eb1640a"
+    "applied_at":  "2026-12-19T17:18:24.8005332Z",
+    "product_sha256":  "b62a63937632f3ba906c76ee275fb19571c7c9932ead4eb2bf46477bfcde59c1",
+    "overlay_sha256":  "92972e6adad026139d4b122ed21f1c767066065d989850cbc74815714a0bc510",
+    "upstream_head":  "b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97"
 }
