@@ -61,7 +61,7 @@ jobs:
 
   linux-x64:
     if: ${{ inputs.platform == 'linux-x64' || inputs.platform == 'both' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
@@ -92,7 +92,7 @@ jobs:
   gate:
     needs: [windows-x64, linux-x64]
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - name: Honesty gate
         run: |

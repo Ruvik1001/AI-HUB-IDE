@@ -11,7 +11,7 @@
 - Detect/start Local Runtime, скачивание моделей и явная загрузка Load из IDE
 - Opt-in локальный перевод промптов; fail open без Runtime
 - Режимы wait и monitor для задач Hub
-- Независимые версии: IDE `0.2.3-preview`, расширение `0.6.0`
+- Независимые версии: IDE `0.2.4-preview`, расширение `0.6.0`
 - Встроенный Copilot/Chat chrome отключён; чат IDE — AI-HUB chat
 - Перевод промптов идёт через аутентифицированный клиент Local Runtime
 - Checksums считаются после подписи манифеста, чтобы `release.json` сходился при повторной загрузке
