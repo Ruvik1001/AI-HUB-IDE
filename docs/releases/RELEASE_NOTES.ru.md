@@ -1,11 +1,11 @@
-# Заметки AI-HUB IDE 0.2.2-preview
+# Заметки AI-HUB IDE 0.2.3-preview
 
 Preview overlay / пакет расширения. Это не Stable desktop distribution.
 
-- Версия продукта IDE: `0.2.2-preview`
+- Версия продукта IDE: `0.2.3-preview`
 - Extension: `ai-hub.ai-hub` `0.6.0`
 - Pin Code-OSS: `1.151.0`
-- Совместимость с Hub: `0.3.1-pilot` на `/api/v1`
+- Совместимость с Hub: `0.3.2-pilot` на `/api/v1`
 - Local Runtime: `0.1.0`
 
 Встроенный Copilot/Chat chrome отключён. Команды Chat/onboarding открывают чат AI-HUB. Overlay CI ищет leftover тексты VS Code / Copilot. Перевод промптов идёт через аутентифицированный клиент Local Runtime. Из IDE доступны detect/start Local Runtime и скачивание моделей с согласием. В чате можно выбрать локальную модель; inference остаётся в Runtime.

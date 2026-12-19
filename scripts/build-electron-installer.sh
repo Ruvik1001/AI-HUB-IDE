@@ -67,33 +67,50 @@ if [[ ! -d node_modules ]]; then
   pnpm install --frozen-lockfile 2>&1 | tee "$LOG"
 fi
 
-TASKS="$(pnpm run gulp --tasks-simple 2>&1 || true)"
-CANDIDATE=""
-for t in vscode-linux-x64-build-deb vscode-linux-x64-min vscode-linux-x64; do
-  if echo "$TASKS" | grep -qx "$t"; then CANDIDATE="$t"; break; fi
+# AIHUB_RELEASE_DEB_SEQUENCE_V1
+# Build the application before preparing the Debian package.
+
+TASKS="$(pnpm run gulp --tasks-simple 2>&1)"
+CANDIDATE="vscode-linux-x64"
+
+for task in \
+  vscode-linux-x64 \
+  vscode-linux-x64-prepare-deb \
+  vscode-linux-x64-build-deb
+do
+  if ! grep -Fxq "$task" <<< "$TASKS"; then
+    echo "Required gulp task unavailable: $task" | tee -a "$LOG"
+    exit 1
+  fi
 done
-if [[ -z "$CANDIDATE" ]]; then
-  CANDIDATE="$(echo "$TASKS" | grep -E '^vscode-linux-x64' | head -1 || true)"
-fi
-if [[ -z "$CANDIDATE" ]]; then
-  echo "No linux-x64 gulp packaging task found" | tee -a "$LOG"
+
+echo "Building Linux application payload" | tee -a "$LOG"
+
+pnpm run gulp vscode-linux-x64 2>&1 | tee -a "$LOG"
+
+PAYLOAD="$ROOT/.cache/VSCode-linux-x64"
+
+if [[ ! -d "$PAYLOAD/resources/app/extensions" ]]; then
+  echo "Linux application payload missing: $PAYLOAD" | tee -a "$LOG"
   exit 1
 fi
 
-echo "Running gulp $CANDIDATE …"
-pnpm run gulp "$CANDIDATE" 2>&1 | tee -a "$LOG"
+node "$ROOT/scripts/strip-copilot-payload.mjs" "$PAYLOAD"
+node "$ROOT/scripts/apply-core-branding.mjs" "$PAYLOAD"
+node "$ROOT/scripts/hide-builtin-ai-chrome.mjs" "$PAYLOAD"
+node "$ROOT/scripts/grep-packaged-ui.mjs" "$PAYLOAD"
 
-PAYLOAD=""
-for d in "$ROOT/.cache/VSCode-linux-x64" "$CACHE/../VSCode-linux-x64"; do
-  if [[ -d "$d/resources/app/extensions" ]]; then PAYLOAD="$d"; break; fi
-done
-if [[ -n "$PAYLOAD" ]]; then
-  node "$ROOT/scripts/strip-copilot-payload.mjs" "$PAYLOAD"
-  node "$ROOT/scripts/apply-core-branding.mjs" "$PAYLOAD"
-  node "$ROOT/scripts/hide-builtin-ai-chrome.mjs" "$PAYLOAD"
-  node "$ROOT/scripts/grep-packaged-ui.mjs" "$PAYLOAD"
-  test -f "$PAYLOAD/resources/app/extensions/ai-hub/package.json"
-fi
+test -f "$PAYLOAD/resources/app/extensions/ai-hub/package.json"
+
+echo "Preparing Debian package" | tee -a "$LOG"
+
+pnpm run gulp vscode-linux-x64-prepare-deb 2>&1 | tee -a "$LOG"
+
+echo "Building Debian package" | tee -a "$LOG"
+
+pnpm run gulp vscode-linux-x64-build-deb 2>&1 | tee -a "$LOG"
+
+CANDIDATE="vscode-linux-x64 + prepare-deb + build-deb"
 
 # Collect common outputs
 shopt -s globstar nullglob
@@ -124,6 +141,9 @@ if [[ -z "$DEB" ]]; then
   exit 1
 fi
 cp -f "$DEB" "$OUT/aihub-ide-setup.deb"
+test -s "$OUT/aihub-ide-setup.deb"
+dpkg-deb --info "$OUT/aihub-ide-setup.deb"
+test "$(dpkg-deb -f "$OUT/aihub-ide-setup.deb" Architecture)" = "amd64"
 UNSIGNED=1
 if [[ -n "${LINUX_GPG_PRIVATE_KEY:-}" ]]; then
   bash "$ROOT/scripts/sign-linux-artifact.sh" "$OUT"

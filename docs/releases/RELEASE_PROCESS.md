@@ -2,7 +2,7 @@
 
 **English** | [Русский](RELEASE_PROCESS.ru.md)
 
-IDE product version is `IDE_VERSION` (`0.2.2-preview`). Code-OSS pin `1.151.0` is the host engine, not the IDE version. Extension version is `0.6.0`.
+IDE product version is `IDE_VERSION` (`0.2.3-preview`). Code-OSS pin `1.151.0` is the host engine, not the IDE version. Extension version is `0.6.0`.
 
 ## Gates
 
