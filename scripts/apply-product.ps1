@@ -3,14 +3,17 @@ $Root = Split-Path -Parent $PSScriptRoot
 $Cache = Join-Path $Root ".cache\vscode"
 $Product = Join-Path $Root "product\product.json"
 if (-not (Test-Path $Cache)) { throw "Missing $Cache — run fetch-upstream.ps1 first" }
-Copy-Item $Product (Join-Path $Cache "product.json") -Force
-Write-Host "Applied product/product.json → .cache/vscode/product.json"
+node "$Root\scripts\merge-product.mjs"
+if ($LASTEXITCODE -ne 0) { throw "merge-product.mjs failed" }
+Write-Host "Merged product/product.json onto upstream .cache/vscode/product.json"
 # Remove Microsoft Marketplace / update leftovers if present in other configs — product.json is primary.
 $meta = Join-Path $Root "build-metadata\last-apply.json"
 New-Item -ItemType Directory -Force -Path (Split-Path $meta) | Out-Null
+$merged = Join-Path $Cache "product.json"
 @{
   applied_at = (Get-Date).ToUniversalTime().ToString("o")
-  product_sha256 = (Get-FileHash $Product -Algorithm SHA256).Hash.ToLower()
+  overlay_sha256 = (Get-FileHash $Product -Algorithm SHA256).Hash.ToLower()
+  product_sha256 = (Get-FileHash $merged -Algorithm SHA256).Hash.ToLower()
   upstream_head = (git -C $Cache rev-parse HEAD).Trim()
 } | ConvertTo-Json | Set-Content $meta -Encoding utf8
 Write-Host "Wrote $meta"

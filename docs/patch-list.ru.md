@@ -6,6 +6,6 @@
 |----|---------|----------------------|--------|
 | — | — | — | **None required for Prompt 12 MVP** |
 
-Брендинг продукта применяется **заменой** `product.json` (поддерживаемая product configuration), а не патчами TypeScript UI.
+Брендинг продукта применяется **слиянием** overlay `product/product.json` с pin upstream Code-OSS `product.json` (поддерживаемая product configuration), а не патчами TypeScript UI. Поля упаковки вроде `builtInExtensions` остаются из upstream. Слитый файл не должен заявлять `quality: stable` или `quality: insider` без AppX context-menu metadata.
 
 Если будущая потребность потребует патч, добавьте файл в `patches/` (`0001-….patch`) и строку здесь.

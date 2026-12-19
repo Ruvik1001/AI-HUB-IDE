@@ -32,6 +32,10 @@ if grep -q 'marketplace\.visualstudio\.com' "$CACHE/product.json"; then
   exit 1
 fi
 grep -q 'AI-HUB IDE' "$CACHE/product.json"
+if grep -Eq '"quality"[[:space:]]*:[[:space:]]*"(stable|insider)"' "$CACHE/product.json"; then
+  echo "Merged product.json must not use quality stable/insider" >&2
+  exit 1
+fi
 
 cd "$CACHE"
 corepack enable

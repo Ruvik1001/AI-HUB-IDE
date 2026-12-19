@@ -3,16 +3,18 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CACHE="$ROOT/.cache/vscode"
 [[ -d "$CACHE" ]] || { echo "run fetch-upstream.sh first"; exit 1; }
-cp "$ROOT/product/product.json" "$CACHE/product.json"
+node "$ROOT/scripts/merge-product.mjs"
 mkdir -p "$ROOT/build-metadata"
 python3 - <<PY
 import hashlib, json, subprocess, time
 from pathlib import Path
 root = Path(r"$ROOT")
-prod = (root / "product/product.json").read_bytes()
+prod = (root / ".cache/vscode/product.json").read_bytes()
 head = subprocess.check_output(["git","-C",str(root/".cache/vscode"),"rev-parse","HEAD"], text=True).strip()
+overlay = (root / "product/product.json").read_bytes()
 meta = {
   "applied_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+  "overlay_sha256": hashlib.sha256(overlay).hexdigest(),
   "product_sha256": hashlib.sha256(prod).hexdigest(),
   "upstream_head": head,
 }

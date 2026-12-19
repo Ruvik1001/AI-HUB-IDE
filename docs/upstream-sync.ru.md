@@ -27,7 +27,7 @@ git remote -v
 3. Открыть ветку `sync/oss-X.Y.Z` от `main`.
 4. Обновить [`UPSTREAM`](../UPSTREAM) (tag, SHA, date, node, electron из `.nvmrc` / `package.json` этого тега).
 5. `scripts/fetch-upstream.*` → checkout точного SHA.
-6. `scripts/apply-product.*` → overlay `product/product.json`.
+6. `scripts/apply-product.*` → слияние overlay `product/product.json` с upstream `product.json`.
 7. Применить `patches/*.patch` по порядку; при ошибке **остановиться** и приложить conflict report (не выпускать half-patched).
 8. Запустить claimed-platform CI matrix + `compare-patch-surface.mjs`.
 9. Если число патчей выросло неожиданно, обновлять baseline только после review.

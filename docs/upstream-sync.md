@@ -27,7 +27,7 @@ Authoritative policy: [`upstream-cadence.md`](upstream-cadence.md).
 3. Open branch `sync/oss-X.Y.Z` from `main`.
 4. Update [`UPSTREAM`](../UPSTREAM) (tag, SHA, date, node, electron from that tag’s `.nvmrc` / `package.json`).
 5. `scripts/fetch-upstream.*` → checkout exact SHA.
-6. `scripts/apply-product.*` → overlay `product/product.json`.
+6. `scripts/apply-product.*` → merge overlay `product/product.json` onto upstream `product.json`.
 7. Apply `patches/*.patch` in order; on failure **stop** and attach conflict report (do not ship half-patched).
 8. Run claimed-platform CI matrix + `compare-patch-surface.mjs`.
 9. If patch count grew unexpectedly, update baseline only after review.
