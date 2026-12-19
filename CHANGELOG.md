@@ -8,6 +8,7 @@ Extension-specific notes: [`extensions/ai-hub/CHANGELOG.md`](extensions/ai-hub/C
 
 - Merge branding onto upstream Code-OSS `product.json` instead of replacing it
 - Do not mark the OSS distribution `quality: stable` (that path requires AppX context-menu metadata)
+- Put Windows SDK `signtool.exe` on PATH so unsigned-preview packaging can finish without Authenticode secrets
 
 ### Windows installer build
 

@@ -6,7 +6,7 @@ Captured **2026-12-18**. Overlay archives are **not** user IDE installs.
 
 | OS / arch | CI runner available | Continuous build feasible here | Installer format (upstream) | Signing path | Claim status |
 |-----------|---------------------|--------------------------------|-----------------------------|--------------|--------------|
-| Windows x64 | `windows-latest` | Pipeline yes; full compile heavy | Inno Setup `.exe` (`gulp vscode-win32-x64*`) | Authenticode (`WINDOWS_CERT_PFX` / HSM) | **Installer not claimed** until clean VM smoke |
+| Windows x64 | `windows-latest` | Pipeline yes; full compile heavy | Inno Setup `.exe` (`gulp vscode-win32-x64*`) | Authenticode (`WINDOWS_CERT_PFX` / HSM). Packaging still needs SDK `signtool.exe` on PATH | **Installer not claimed** until clean VM smoke |
 | Windows arm64 | `windows-11-arm` (limited) | Not continuous yet | Same family | Authenticode | **Unsupported** |
 | Linux x64 | `ubuntu-latest` | Pipeline yes | `.tar.gz` + `.deb` / `.rpm` (no Flatpak/AppImage by default) | Repo GPG / cosign optional | **Installer not claimed** until clean VM smoke |
 | Linux arm64 | `ubuntu-24.04-arm` | Not continuous yet | deb/rpm arm64 | Same | **Unsupported** |
