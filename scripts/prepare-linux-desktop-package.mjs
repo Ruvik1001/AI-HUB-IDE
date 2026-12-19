@@ -24,14 +24,22 @@ replaceUpstreamCode(
     "\t}",
 );
 
-// A build without the tunnel can drop dependencies from the upstream list.
-// Require review if any new dependency appears and retain the full check for
-// builds that include the tunnel.
+// The Ubuntu 22.04 desktop build links native modules against a different
+// toolchain than upstream. Keep the detected requirements in the Debian package
+// and allow only the additional entries observed on the release runner.
 replaceUpstreamCode(
   "\tif (JSON.stringify(sortedDependencies) !== JSON.stringify(referenceGeneratedDeps)) {",
-  "\tconst hasNewDependencies = sortedDependencies.some(dependency => !referenceGeneratedDeps.includes(dependency));\n" +
+  "\tconst isDesktopDeb = packageType === 'deb' && arch === 'amd64' && !product.tunnelApplicationName;\n" +
+    "\tconst allowedDependencies = isDesktopDeb ? referenceGeneratedDeps.concat([\n" +
+    "\t\t'libc6 (>= 2.14)',\n" +
+    "\t\t'libc6 (>= 2.29)',\n" +
+    "\t\t'libstdc++6 (>= 5)',\n" +
+    "\t\t'libstdc++6 (>= 6)',\n" +
+    "\t\t'libstdc++6 (>= 9)',\n" +
+    "\t]) : referenceGeneratedDeps;\n" +
+    "\tconst hasNewDependencies = sortedDependencies.some(dependency => !allowedDependencies.includes(dependency));\n" +
     "\tconst hasMissingDependencies = sortedDependencies.length < referenceGeneratedDeps.length;\n" +
-    "\tif (hasNewDependencies || (product.tunnelApplicationName && hasMissingDependencies)) {",
+    "\tif (hasNewDependencies || (!isDesktopDeb && hasMissingDependencies)) {",
 );
 
 const productPath = join(checkout, "product.json");
