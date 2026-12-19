@@ -147,6 +147,7 @@ export class LocalAiManagerPanel {
   <div class="row">
     <input type="text" id="installModelId" placeholder="catalog model id" aria-label="Model id to install" />
     <button type="button" id="btnInstall">Install (confirm)</button>
+    <button type="button" class="ghost" id="btnLoad">Load</button>
     <button type="button" class="ghost" id="btnImport">Import GGUF…</button>
   </div>
   <div class="row">
@@ -180,6 +181,9 @@ export class LocalAiManagerPanel {
         break;
       case "installModel":
         await this.installModel(String(msg.modelId || ""), msg.confirm === true);
+        break;
+      case "loadModel":
+        await this.loadModel(String(msg.modelId || ""));
         break;
       case "importModel":
         await this.importModel();
@@ -403,6 +407,17 @@ export class LocalAiManagerPanel {
       return;
     }
     void vscode.window.showInformationMessage(`Install started for ${modelId}`);
+    await this.refresh();
+  }
+
+  private async loadModel(modelId: string): Promise<void> {
+    if (!modelId) return;
+    const res = await this.client.loadModel(modelId);
+    if (!res.ok) {
+      void vscode.window.showErrorMessage(`Load failed: ${res.error}`);
+      return;
+    }
+    void vscode.window.showInformationMessage(`Loaded ${modelId} in Local Runtime`);
     await this.refresh();
   }
 

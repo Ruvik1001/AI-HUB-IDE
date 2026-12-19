@@ -19,6 +19,11 @@
     if (!id) return;
     post("installModel", { modelId: id, confirm: true });
   });
+  $("btnLoad").addEventListener("click", () => {
+    const id = $("installModelId").value.trim();
+    if (!id) return;
+    post("loadModel", { modelId: id });
+  });
   $("btnImport").addEventListener("click", () => post("importModel"));
   $("btnDelete").addEventListener("click", () => {
     const id = $("deleteModelId").value.trim();

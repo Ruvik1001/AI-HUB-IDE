@@ -8,7 +8,7 @@
 
 - Удаление leftover Copilot runtime и перевод Chat/onboarding на `aihub.openChat`
 - Ребрендинг строк Code-OSS; CI grep leftover VS Code / Copilot
-- Detect/start Local Runtime и скачивание моделей из IDE
+- Detect/start Local Runtime, скачивание моделей и явная загрузка Load из IDE
 - Opt-in локальный перевод промптов; fail open без Runtime
 - Режимы wait и monitor для задач Hub
 - Независимые версии: IDE `0.2.0-preview`, расширение `0.6.0`
