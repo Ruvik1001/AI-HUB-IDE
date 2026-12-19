@@ -78,3 +78,20 @@ This docs commit records those IDs and must be verified on its own SHA.
 | Dedicated server | BLOCKED; leaked password unused |
 
 This docs commit records those IDs and must be verified on its own SHA.
+
+## Preview 0.2.2-preview
+
+| Field | Value |
+|-------|--------|
+| Release SHA | `0cce89e5e5dda5a820c7e60f407430a4b3f95546` |
+| CI / Overlay | [50519541969](https://github.com/Ruvik1001/AI-HUB-IDE/actions/runs/50519541969) / [50519541952](https://github.com/Ruvik1001/AI-HUB-IDE/actions/runs/50519541952) **success** |
+| Release workflow | [50520007928](https://github.com/Ruvik1001/AI-HUB-IDE/actions/runs/50520007928) **success** |
+| Preview URL | https://github.com/Ruvik1001/AI-HUB-IDE/releases/tag/ide-v0.2.2-preview+oss.1.151.0 |
+| Signing | `release.json` signed; `verify-update-manifest` OK after re-download; checksums computed after signing |
+| Overlay grep | clean |
+| Versions | IDE `0.2.2-preview`, extension `0.6.0`, Hub `0.3.1-pilot` |
+| Preserved tags | `ide-v0.1.0-preview+oss.1.151.0`, `ide-v0.2.0-preview+oss.1.151.0`, and `ide-v0.2.1-preview+oss.1.151.0` were not moved |
+| Stable | refused without claimed installers and clean VM smoke |
+| Dedicated server | BLOCKED; leaked password unused |
+
+This docs commit records those IDs and must be verified on its own SHA.

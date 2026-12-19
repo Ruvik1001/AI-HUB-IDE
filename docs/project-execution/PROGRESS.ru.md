@@ -78,3 +78,20 @@
 | Dedicated server | BLOCKED; утёкший пароль не использовался |
 
 Этот docs commit фиксирует ID и проверяется на своём SHA.
+
+## Preview 0.2.2-preview
+
+| Поле | Значение |
+|------|----------|
+| SHA релиза | `0cce89e5e5dda5a820c7e60f407430a4b3f95546` |
+| CI / Overlay | [50519541969](https://github.com/Ruvik1001/AI-HUB-IDE/actions/runs/50519541969) / [50519541952](https://github.com/Ruvik1001/AI-HUB-IDE/actions/runs/50519541952) **success** |
+| Release workflow | [50520007928](https://github.com/Ruvik1001/AI-HUB-IDE/actions/runs/50520007928) **success** |
+| Preview URL | https://github.com/Ruvik1001/AI-HUB-IDE/releases/tag/ide-v0.2.2-preview+oss.1.151.0 |
+| Подпись | `release.json` подписан; `verify-update-manifest` OK после re-download; checksums после подписи |
+| Overlay grep | clean |
+| Версии | IDE `0.2.2-preview`, расширение `0.6.0`, Hub `0.3.1-pilot` |
+| Сохранённые tags | `ide-v0.1.0-preview+oss.1.151.0`, `ide-v0.2.0-preview+oss.1.151.0` и `ide-v0.2.1-preview+oss.1.151.0` не перемещались |
+| Stable | отказ без claimed installer и clean VM smoke |
+| Dedicated server | BLOCKED; утёкший пароль не использовался |
+
+Этот docs commit фиксирует ID и проверяется на своём SHA.
