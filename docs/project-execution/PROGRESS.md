@@ -55,9 +55,26 @@ This docs commit records those IDs and must be verified on its own SHA.
 | CI / Overlay | [50504223679](https://github.com/Ruvik1001/AI-HUB-IDE/actions/runs/50504223679) / [50504223731](https://github.com/Ruvik1001/AI-HUB-IDE/actions/runs/50504223731) **success** |
 | Overlay grep | clean on linux-x64 and windows-x64 |
 | Extension tests | 56 passed |
-| Versions | IDE `0.2.0-preview`, extension `0.6.0`, Hub `0.3.0-pilot` |
+| Versions | IDE `0.2.1-preview`, extension `0.6.0`, Hub `0.3.0-pilot` |
 | Local chat | model `local` calls loopback Runtime; inference stays out of Extension Host |
 | Signing | self-signed secrets present; Stable refused without claimed installers and clean VM smoke |
 | Previous preview | `ide-v0.1.0-preview+oss.1.151.0` remains published and must not be overwritten |
+
+This docs commit records those IDs and must be verified on its own SHA.
+
+## Preview release close-out
+
+| Field | Value |
+|-------|--------|
+| Release SHA | `c2e78995fcce6be2fdd0743e3f75df26f18a410f` |
+| CI / Overlay | [50507021058](https://github.com/Ruvik1001/AI-HUB-IDE/actions/runs/50507021058) / [50507020888](https://github.com/Ruvik1001/AI-HUB-IDE/actions/runs/50507020888) **success** |
+| Release workflow | [50507295213](https://github.com/Ruvik1001/AI-HUB-IDE/actions/runs/50507295213) **success** |
+| Preview URL | https://github.com/Ruvik1001/AI-HUB-IDE/releases/tag/ide-v0.2.1-preview+oss.1.151.0 |
+| Signing | `release.json` signed; `verify-update-manifest` OK after re-download; checksums computed after signing |
+| Overlay grep | clean |
+| Load path | Local AI Manager Load + Runtime catalog-id mapping on Hub `93c59bd` |
+| Preserved tags | `ide-v0.1.0-preview+oss.1.151.0` not moved. `ide-v0.2.0-preview+oss.1.151.0` left published; its workflow failed checksum verify and was not overwritten |
+| Stable | refused without claimed installers and clean VM smoke |
+| Dedicated server | BLOCKED; leaked password unused |
 
 This docs commit records those IDs and must be verified on its own SHA.
