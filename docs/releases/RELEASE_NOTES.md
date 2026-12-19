@@ -16,4 +16,4 @@ Self-signed update/Authenticode/GPG keys may sign preview artifacts. Checksums a
 
 Russian: [RELEASE_NOTES.ru.md](RELEASE_NOTES.ru.md).
 
-Linux packaging uses a pinned Ubuntu 22.04 runner for Debian dependency compatibility.
+Linux packaging uses Ubuntu 22.04 for Debian dependency compatibility. The Debian installer ships the desktop application and its launcher. The upstream Remote Tunnels CLI is unavailable in this package.

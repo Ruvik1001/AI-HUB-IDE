@@ -25,6 +25,7 @@ fi
 
 bash "$ROOT/scripts/fetch-upstream.sh"
 bash "$ROOT/scripts/apply-product.sh"
+node "$ROOT/scripts/prepare-linux-desktop-package.mjs" "$CACHE"
 bash "$ROOT/scripts/bundle-extension.sh"
 
 if grep -q 'marketplace\.visualstudio\.com' "$CACHE/product.json"; then
@@ -143,7 +144,9 @@ fi
 cp -f "$DEB" "$OUT/aihub-ide-setup.deb"
 test -s "$OUT/aihub-ide-setup.deb"
 dpkg-deb --info "$OUT/aihub-ide-setup.deb"
+test "$(dpkg-deb -f "$OUT/aihub-ide-setup.deb" Package)" = "aihub-ide"
 test "$(dpkg-deb -f "$OUT/aihub-ide-setup.deb" Architecture)" = "amd64"
+test -n "$(dpkg-deb -f "$OUT/aihub-ide-setup.deb" Depends)"
 UNSIGNED=1
 if [[ -n "${LINUX_GPG_PRIVATE_KEY:-}" ]]; then
   bash "$ROOT/scripts/sign-linux-artifact.sh" "$OUT"
