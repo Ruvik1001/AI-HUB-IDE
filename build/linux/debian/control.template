@@ -1,0 +1,12 @@
+Package: @@NAME@@
+Version: @@VERSION@@
+Section: devel
+Depends: @@DEPENDS@@
+Recommends: @@RECOMMENDS@@
+Priority: optional
+Architecture: @@ARCHITECTURE@@
+Maintainer: AI-HUB IDE maintainers <ruvik1001@gmail.com>
+Homepage: https://github.com/Ruvik1001/AI-HUB-IDE
+Installed-Size: @@INSTALLEDSIZE@@
+Description: AI-HUB IDE
+ Independent Code - OSS editor with the bundled AI-HUB extension.

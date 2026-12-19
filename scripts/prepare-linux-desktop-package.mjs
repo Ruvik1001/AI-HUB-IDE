@@ -1,5 +1,6 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const checkout = process.argv[2];
 const generatorPath = join(checkout, "build", "linux", "dependencies-generator.ts");
@@ -37,6 +38,27 @@ const productPath = join(checkout, "product.json");
 const product = JSON.parse(readFileSync(productPath, "utf8"));
 delete product.tunnelApplicationName;
 
+const gulpfilePath = join(checkout, "build", "gulpfile.vscode.linux.ts");
+let gulpfile = readFileSync(gulpfilePath, "utf8").replace(/\r\n/g, "\n");
+const templates = "\t\tconst templates = gulp.src('resources/linux/debian/templates.template', { base: '.' })\n" +
+  "\t\t\t.pipe(replace('@@NAME@@', product.applicationName))\n" +
+  "\t\t\t.pipe(rename('DEBIAN/templates'));\n\n";
+const mergeWithTemplates = "merge(control, templates, postinst, postrm, prerm,";
+const mergeWithoutTemplates = "merge(control, postinst, postrm, prerm,";
+if (!gulpfile.includes(mergeWithoutTemplates)) {
+  if (!gulpfile.includes(templates) || !gulpfile.includes(mergeWithTemplates)) {
+    throw new Error(`Review the Debian template patch for ${gulpfilePath}`);
+  }
+  gulpfile = gulpfile.replace(templates, "").replace(mergeWithTemplates, mergeWithoutTemplates);
+}
+
+const templateDir = fileURLToPath(new URL("../build/linux/debian/", import.meta.url));
+for (const name of ["control", "postinst", "postrm"]) {
+  const file = `${name}.template`;
+  copyFileSync(join(templateDir, file), join(checkout, "resources", "linux", "debian", file));
+}
+
 writeFileSync(generatorPath, generator);
+writeFileSync(gulpfilePath, gulpfile);
 writeFileSync(productPath, JSON.stringify(product, null, 2) + "\n");
 console.log("Prepared Code-OSS Linux packaging for the desktop payload");
