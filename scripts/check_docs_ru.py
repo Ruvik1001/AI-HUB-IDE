@@ -24,6 +24,7 @@ def main() -> int:
     for name in (
         "SECURITY.md",
         "README.md",
+        "CHANGELOG.md",
         "channels/README.md",
         "patches/README.md",
         "extensions/ai-hub/README.md",
