@@ -31,6 +31,19 @@ if (-not (Test-Path $Cache)) { & "$Root\scripts\fetch-upstream.ps1" }
 & "$Root\scripts\apply-product.ps1"
 & "$Root\scripts\bundle-extension.ps1"
 
+# Code-OSS win32 packaging calls signtool.exe even for unsigned-preview.
+# Put the Windows SDK tool on PATH; do not Authenticode-sign without a cert.
+$signtoolCmd = Get-Command signtool.exe -ErrorAction SilentlyContinue
+if (-not $signtoolCmd) {
+  $kits = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin" -Recurse -Filter signtool.exe -ErrorAction SilentlyContinue |
+    Where-Object { $_.FullName -match '\\x64\\signtool\.exe$' } |
+    Sort-Object FullName -Descending |
+    Select-Object -First 1
+  if (-not $kits) { throw "signtool.exe not found; Windows SDK is required to package win32" }
+  $env:Path = "$($kits.DirectoryName);" + $env:Path
+  Write-Host "Using signtool from $($kits.FullName)"
+}
+
 $prod = Get-Content (Join-Path $Cache "product.json") -Raw
 if ($prod -match "marketplace\.visualstudio\.com") { throw "Marketplace URL leaked into product.json" }
 if ($prod -notmatch "AI-HUB IDE") { throw "Branding missing" }

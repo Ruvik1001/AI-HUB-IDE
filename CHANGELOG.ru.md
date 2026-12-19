@@ -8,6 +8,7 @@
 
 - Брендинг накладывается на upstream `product.json` Code-OSS, файл больше не заменяется целиком
 - OSS-дистрибутив не помечается `quality: stable` (этот путь требует AppX context-menu metadata)
+- `signtool.exe` из Windows SDK добавляется в PATH, чтобы unsigned-preview упаковка завершалась без Authenticode secrets
 
 ### Сборка Windows installer
 

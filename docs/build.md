@@ -47,7 +47,7 @@ See [`docs/platform-support.md`](platform-support.md), [`desktop-distribution.md
 | Platform | Status |
 |----------|--------|
 | Linux x64 / Windows x64 **overlay-package** | CI-verified packaging only — **not** a desktop IDE install |
-| Electron IDE installers (win/linux x64) | **Pipeline ready** (`electron-installer` workflow) — **not claimed** until clean VM smoke |
+| Electron IDE installers (win/linux x64) | **Pipeline ready** (`electron-installer` workflow) — **not claimed** until clean VM smoke. Windows packaging needs SDK `signtool.exe` on PATH even for unsigned-preview |
 | macOS / ARM | **Unsupported** |
 | Signed stable installers | Require OS signing secrets + claimed smoke — **not produced** here |
 
