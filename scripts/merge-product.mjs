@@ -42,8 +42,11 @@ delete merged.quality;
 
 delete merged.defaultChatAgent;
 delete merged.trustedExtensionAuthAccess;
-delete merged.builtInExtensionsEnabledWithAutoUpdates;
 delete merged.voiceWsUrl;
+
+// CLI extension install iterates this list. Keep an array, but do not inherit
+// Microsoft Copilot auto-update IDs from upstream.
+merged.builtInExtensionsEnabledWithAutoUpdates = [];
 
 merged.extensionsGallery = overlay.extensionsGallery;
 merged.updateUrl = "";
@@ -59,6 +62,10 @@ if (!Array.isArray(overlay.builtInExtensions) || overlay.builtInExtensions.lengt
 
 if (!Array.isArray(merged.builtInExtensions)) {
   console.error("merge-product: builtInExtensions missing after merge");
+  process.exit(1);
+}
+if (!Array.isArray(merged.builtInExtensionsEnabledWithAutoUpdates)) {
+  console.error("merge-product: builtInExtensionsEnabledWithAutoUpdates must be an array");
   process.exit(1);
 }
 

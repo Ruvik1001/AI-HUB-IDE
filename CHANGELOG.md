@@ -12,6 +12,7 @@ Extension-specific notes: [`extensions/ai-hub/CHANGELOG.md`](extensions/ai-hub/C
 - Omit `quality` entirely so Code-OSS skips Node compile-cache generation, which launches the packaged GUI
 - Authenticate `@vscode/ripgrep` GitHub downloads and prefetch the prebuilt archive so installer `pnpm install` is not blocked by unauthenticated API 403s
 - Run `vscode-win32-x64-inno-updater` before Inno setup so `tools/inno_updater.exe` is present in the packaged payload
+- Keep `builtInExtensionsEnabledWithAutoUpdates` as an empty array so the installed CLI can install VSIX packages
 
 ### Windows installer build
 

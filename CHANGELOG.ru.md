@@ -12,6 +12,7 @@
 - Поле `quality` не задаётся, чтобы Code-OSS пропускал генерацию Node compile-cache (она запускает упакованный GUI)
 - Загрузки `@vscode/ripgrep` аутентифицируются и предзагружают prebuilt-архив, чтобы `pnpm install` установщика не падал на unauthenticated API 403
 - Перед Inno setup выполняется `vscode-win32-x64-inno-updater`, чтобы в payload появился `tools/inno_updater.exe`
+- Поле `builtInExtensionsEnabledWithAutoUpdates` остаётся пустым массивом, чтобы CLI установленной IDE мог ставить VSIX
 
 ### Сборка Windows installer
 
