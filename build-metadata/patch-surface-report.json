@@ -2,15 +2,15 @@
   "ok": true,
   "baseline": {
     "patch_file_count": 0,
-    "activePatchesDocumented": 0,
-    "note": "MVP baseline: prefer Extension API; zero core patches"
+    "activePatchesDocumented": 1,
+    "note": "Production rebrand: documented core branding via apply-core-branding.mjs; patches/*.patch remains unused"
   },
   "current": {
     "patch_files": [],
     "patch_file_count": 0,
     "tableRows": 1,
-    "activePatchesDocumented": 0,
-    "measured_at": "2026-12-18T22:19:43.921Z"
+    "activePatchesDocumented": 1,
+    "measured_at": "2026-12-19T14:49:27.165Z"
   },
   "growth": {
     "patch_files": 0,

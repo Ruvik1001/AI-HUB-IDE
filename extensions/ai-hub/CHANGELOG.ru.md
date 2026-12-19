@@ -1,5 +1,9 @@
 # Changelog — ai-hub.ai-hub
 
+## 0.6.0
+
+- Detect/start Local Runtime, команды wait/monitor, opt-in перевод промптов, BYO provider id, computer-use opt-in
+
 ## 0.5.4
 
 - Поле `main` указывает на выход TypeScript `./out/src/extension.js`

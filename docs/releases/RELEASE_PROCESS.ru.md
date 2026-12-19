@@ -2,7 +2,7 @@
 
 **Русский** | [English](RELEASE_PROCESS.md)
 
-Версия продукта IDE — `IDE_VERSION` (`0.1.0-preview`). Pin Code-OSS `1.151.0` — движок хоста, не версия IDE. Версия расширения — `0.5.4`.
+Версия продукта IDE — `IDE_VERSION` (`0.2.0-preview`). Pin Code-OSS `1.151.0` — движок хоста, не версия IDE. Версия расширения — `0.6.0`.
 
 ## Gates
 

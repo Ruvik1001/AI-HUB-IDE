@@ -37,7 +37,7 @@ export class LocalRuntimeClient {
   private secretFilePath: string;
   private fetchImpl: FetchLike;
   private timeoutMs: number;
-  private accessToken: string | null = null;
+  accessToken: string | null = null;
   private tokenExpiresAt = 0;
 
   constructor(opts: LocalRuntimeClientOptions = {}) {

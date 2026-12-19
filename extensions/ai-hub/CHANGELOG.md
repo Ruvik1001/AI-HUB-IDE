@@ -1,5 +1,9 @@
 # Changelog — ai-hub.ai-hub
 
+## 0.6.0
+
+- Local Runtime detect/start, wait/monitor task commands, opt-in prompt translation, BYO provider id, computer-use opt-in
+
 ## 0.5.4
 
 - Manifest `main` points at the TypeScript output path `./out/src/extension.js`

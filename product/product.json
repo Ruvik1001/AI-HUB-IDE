@@ -28,6 +28,7 @@
   "darwinProfileUUID": "A1B2C3D4-E5F6-7890-ABCD-EF0123456789",
   "darwinProfilePayloadUUID": "B2C3D4E5-F678-9012-BCDE-F01234567890",
   "linuxIconName": "aihub-ide",
+  "linuxDesktopName": "aihub-ide.desktop",
   "licenseFileName": "LICENSE.txt",
   "reportIssueUrl": "https://github.com/Ruvik1001/AI-HUB-IDE/issues/new",
   "nodejsRepository": "https://nodejs.org",
@@ -66,5 +67,5 @@
   "enableTelemetry": false,
   "builtInExtensions": [],
   "aihubNotMicrosoftProduct": true,
-  "aihubBrandingDisclaimer": "AI-HUB IDE is an independent Code - OSS distribution. It is not Visual Studio Code, is not affiliated with Microsoft, and does not use the Visual Studio Marketplace."
+  "aihubBrandingDisclaimer": "AI-HUB IDE is an independent Code - OSS distribution. It is not affiliated with Microsoft and does not use the Microsoft extension marketplace."
 }

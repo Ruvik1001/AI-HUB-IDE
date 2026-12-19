@@ -37,6 +37,9 @@ import { formatDiagnostics, runConnectionDiagnostics } from "./connection";
 import { registerInlineActions } from "./inlineActions";
 import { maybeOfferSetupWizard, runSetupWizard } from "./setupWizard";
 import { registerLocalAiManager } from "./localAiManagerPanel";
+import { startComputerUse } from "./computerUse";
+import { waitForTask, monitorTask } from "./taskWait";
+import { ensureRuntimeStarted } from "./localRuntimeStart";
 import { registerSkillsMcpView } from "./skillsMcpView";
 import { extensionVersion } from "./version";
 
@@ -429,6 +432,34 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.commands.registerCommand("aihub.clearEditReview", () => {
       clearEdits();
       pushEdits();
+    }),
+    vscode.commands.registerCommand("aihub.startLocalRuntime", async () => {
+      const started = await ensureRuntimeStarted(output);
+      if (!started.ok) vscode.window.showErrorMessage(started.error);
+      else vscode.window.showInformationMessage("Local Runtime is reachable on loopback");
+    }),
+    vscode.commands.registerCommand("aihub.computerUse", async () => {
+      await startComputerUse(output);
+    }),
+    vscode.commands.registerCommand("aihub.waitTask", async () => {
+      const id = await vscode.window.showInputBox({ prompt: "Task id to wait" });
+      if (!id) return;
+      try {
+        const body = await waitForTask(id, 30);
+        vscode.window.showInformationMessage(`Wait: ${String(body.status || "")}`);
+      } catch (err) {
+        vscode.window.showErrorMessage(String(err));
+      }
+    }),
+    vscode.commands.registerCommand("aihub.monitorTask", async () => {
+      const id = await vscode.window.showInputBox({ prompt: "Task id to monitor" });
+      if (!id) return;
+      try {
+        const body = await monitorTask(id);
+        vscode.window.showInformationMessage(`Monitor: ${String(body.status || "")}`);
+      } catch (err) {
+        vscode.window.showErrorMessage(String(err));
+      }
     })
   );
 }

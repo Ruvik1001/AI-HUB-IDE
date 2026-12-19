@@ -6,6 +6,10 @@ if (-not (Test-Path $Cache)) { throw "Missing $Cache — run fetch-upstream.ps1 
 node "$Root\scripts\merge-product.mjs"
 if ($LASTEXITCODE -ne 0) { throw "merge-product.mjs failed" }
 Write-Host "Merged product/product.json onto upstream .cache/vscode/product.json"
+node "$Root\scripts\apply-core-branding.mjs" $Cache
+if ($LASTEXITCODE -ne 0) { throw "apply-core-branding.mjs failed" }
+node "$Root\scripts\strip-copilot-payload.mjs" $Cache
+if ($LASTEXITCODE -ne 0) { throw "strip-copilot-payload.mjs failed" }
 # Remove Microsoft Marketplace / update leftovers if present in other configs — product.json is primary.
 $meta = Join-Path $Root "build-metadata\last-apply.json"
 New-Item -ItemType Directory -Force -Path (Split-Path $meta) | Out-Null
