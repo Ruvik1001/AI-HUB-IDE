@@ -47,7 +47,7 @@ cd D:\Project\AI-HUB-COMPONENTS\AI-HUB-IDE
 | Platform | Status |
 |----------|--------|
 | Linux x64 / Windows x64 **overlay-package** | Только CI/dev packaging — **не** desktop IDE install |
-| Electron IDE installers (win/linux x64) | Pipeline готов — **не claimed** без clean VM smoke. Windows packaging требует `signtool.exe` из SDK в PATH даже для unsigned-preview |
+| Electron IDE installers (win/linux x64) | Pipeline готов — **не claimed** без clean VM smoke. Windows packaging требует `signtool.exe` из SDK в PATH даже для unsigned-preview и задачу `vscode-win32-x64-inno-updater` до Inno setup |
 | macOS / ARM | **Unsupported** |
 | Signed stable installers | Нужны signing secrets + smoke — здесь **не produced** |
 

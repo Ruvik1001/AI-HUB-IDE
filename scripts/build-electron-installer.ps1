@@ -85,6 +85,19 @@ try {
   pnpm run gulp vscode-win32-x64 2>&1 | Tee-Object -FilePath $Log -Append
   if ($LASTEXITCODE -ne 0) { throw "gulp vscode-win32-x64 failed — see $Log" }
 
+  # Inno code.iss copies tools\* (inno_updater.exe). Payload packaging does not
+  # populate that folder; upstream requires vscode-win32-x64-inno-updater first.
+  if ($tasks -notmatch [regex]::Escape("vscode-win32-x64-inno-updater")) {
+    throw "No vscode-win32-x64-inno-updater gulp task found after payload build."
+  }
+  Write-Host "Running gulp vscode-win32-x64-inno-updater …"
+  pnpm run gulp vscode-win32-x64-inno-updater 2>&1 | Tee-Object -FilePath $Log -Append
+  if ($LASTEXITCODE -ne 0) { throw "gulp vscode-win32-x64-inno-updater failed — see $Log" }
+  $payloadTools = Join-Path (Split-Path -Parent $Cache) "VSCode-win32-x64\tools\inno_updater.exe"
+  if (-not (Test-Path $payloadTools)) {
+    throw "inno_updater.exe missing at $payloadTools after inno-updater task"
+  }
+
   $setupTask = $null
   foreach ($t in @("vscode-win32-x64-user-setup", "vscode-win32-x64-system-setup")) {
     if ($tasks -match [regex]::Escape($t)) { $setupTask = $t; break }
