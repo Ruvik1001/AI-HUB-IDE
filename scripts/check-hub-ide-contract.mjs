@@ -34,6 +34,14 @@ if (pkg.version !== contract.ide.extensionVersion) {
   );
   failed = true;
 }
+if (contract.ide.productVersion && contract.versions?.ide && contract.ide.productVersion !== contract.versions.ide) {
+  console.error("FAIL: ide.productVersion diverges from versions.ide");
+  failed = true;
+}
+if (contract.versions?.codeOssPin && contract.versions.codeOssPin === contract.versions.ide) {
+  console.error("FAIL: Code-OSS pin must not be the IDE product version");
+  failed = true;
+}
 const tag = contract.ide.recommendedHost.upstreamTag;
 if (!upstream.includes(`UPSTREAM_TAG=${tag}`)) {
   console.error(`FAIL: UPSTREAM missing tag ${tag}`);

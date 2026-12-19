@@ -1,6 +1,8 @@
 name: Release
 
 on:
+  push:
+    tags: ["ide-v*"]
   workflow_dispatch:
     inputs:
       channel:
@@ -9,19 +11,26 @@ on:
         options: [preview, nightly, stable]
         default: preview
       version:
-        description: IDE overlay version (semver)
+        description: IDE product version (IDE_VERSION)
         required: true
+      publish:
+        description: Create a GitHub Release (never overwrites an existing release)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
   id-token: write
   attestations: write
+  actions: read
 
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -29,58 +38,112 @@ jobs:
           cache: npm
           cache-dependency-path: extensions/ai-hub/package-lock.json
 
-      - name: Guard stable without signing key
+      - name: Resolve version, SHA, and dirty tree
+        id: meta
         env:
-          CHANNEL: ${{ inputs.channel }}
-          UPDATE_SIGNING_KEY_PEM: ${{ secrets.UPDATE_SIGNING_KEY_PEM }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_CHANNEL: ${{ inputs.channel }}
         run: |
-          if [ "$CHANNEL" = "stable" ] && [ -z "$UPDATE_SIGNING_KEY_PEM" ]; then
-            echo "stable requires UPDATE_SIGNING_KEY_PEM — refusing. Use preview unsigned-preview."
+          IDE_VER="$(tr -d '\r\n' < IDE_VERSION)"
+          SHA="$(git rev-parse HEAD)"
+          CHANNEL="${INPUT_CHANNEL:-preview}"
+          if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+            CHANNEL=preview
+          fi
+          if [ -n "${INPUT_VERSION}" ] && [ "${INPUT_VERSION}" != "$IDE_VER" ]; then
+            echo "Input version ${INPUT_VERSION} must equal IDE_VERSION ${IDE_VER}"
             exit 1
           fi
-          # Stable must never assemble as unsigned even if a later step is skipped
-          if [ "$CHANNEL" = "stable" ]; then
-            echo "STABLE_GATE=1" >> "$GITHUB_ENV"
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "Refusing release: working tree is dirty"
+            exit 1
           fi
+          echo "version=$IDE_VER" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "channel=$CHANNEL" >> "$GITHUB_OUTPUT"
+          TAG="ide-v${IDE_VER}+oss.$(grep '^UPSTREAM_TAG=' UPSTREAM | cut -d= -f2)"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
-      - name: Build linux overlay (claimed)
+      - name: Require green CI and Overlay on exact SHA
         env:
-          AIHUB_CHANNEL: ${{ inputs.channel }}
-          AIHUB_UNSIGNED: "1"
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.meta.outputs.sha }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          sha = os.environ["SHA"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          for workflow in ("CI", "Overlay build"):
+              raw = subprocess.check_output([
+                  "gh", "run", "list", "--repo", repo, "--commit", sha,
+                  "--workflow", workflow, "--json", "conclusion,status,url"
+              ], text=True)
+              rows = json.loads(raw)
+              ok = [r for r in rows if r.get("status") == "completed" and r.get("conclusion") == "success"]
+              if not ok:
+                  raise SystemExit(f"{workflow} is not success on {sha}")
+              print(workflow, "green", ok[0]["url"])
+          PY
+
+      - name: Guard stable without signing, claimed installers, and smoke
+        env:
+          CHANNEL: ${{ steps.meta.outputs.channel }}
           UPDATE_SIGNING_KEY_PEM: ${{ secrets.UPDATE_SIGNING_KEY_PEM }}
         run: |
-          chmod +x scripts/*.sh
-          if [ -n "$UPDATE_SIGNING_KEY_PEM" ] && [ "$AIHUB_CHANNEL" = "stable" ]; then
-            export AIHUB_UNSIGNED=0
+          node scripts/check-release-versions.mjs
+          CLAIMED="$(node -e "const p=require('./build/platforms.json'); console.log((p.desktop_installers&&p.desktop_installers.claimed||[]).length)")"
+          if [ "$CHANNEL" = "stable" ]; then
+            echo "stable requires UPDATE_SIGNING_KEY_PEM, claimed installers, and install/launch/upgrade/uninstall smoke"
+            if [ -z "$UPDATE_SIGNING_KEY_PEM" ]; then exit 1; fi
+            if [ "$CLAIMED" = "0" ]; then exit 1; fi
+            echo "Stable remains refused until installer smoke evidence exists"
+            exit 1
           fi
+
+      - name: Build and verify VSIX
+        working-directory: extensions/ai-hub
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npx --no-install vsce package --no-dependencies
+          node ../../scripts/verify-vsix.mjs
+
+      - name: Build linux overlay (preview)
+        env:
+          AIHUB_CHANNEL: ${{ steps.meta.outputs.channel }}
+          AIHUB_UNSIGNED: "1"
+        run: |
+          chmod +x scripts/*.sh
           bash scripts/ci-smoke-overlay.sh
 
       - name: Assemble release bundle
         env:
-          CHANNEL: ${{ inputs.channel }}
-          VERSION: ${{ inputs.version }}
+          CHANNEL: ${{ steps.meta.outputs.channel }}
+          VERSION: ${{ steps.meta.outputs.version }}
           UPDATE_SIGNING_KEY_PEM: ${{ secrets.UPDATE_SIGNING_KEY_PEM }}
-        run: node scripts/assemble-release.mjs
+        run: |
+          node scripts/assemble-release.mjs
+          cp extensions/ai-hub/ai-hub-*.vsix dist-artifacts/release/
+          cp LICENSE dist-artifacts/release/LICENSE
+          (cd dist-artifacts/release && sha256sum $(find . -type f ! -name SHA256SUMS.txt | sed 's|^\./||') > SHA256SUMS.txt)
 
       - name: Sign release manifest when key present
         env:
           UPDATE_SIGNING_KEY_PEM: ${{ secrets.UPDATE_SIGNING_KEY_PEM }}
-          CHANNEL: ${{ inputs.channel }}
+          CHANNEL: ${{ steps.meta.outputs.channel }}
         run: |
           if [ -z "$UPDATE_SIGNING_KEY_PEM" ]; then
-            if [ "$CHANNEL" = "stable" ]; then
-              echo "stable cannot remain unsigned after assemble"
-              exit 1
-            fi
             echo "No signing key — leaving unsigned-preview"
             exit 0
           fi
           node scripts/sign-release-file.mjs dist-artifacts/release/release.json
           node scripts/verify-update-manifest.mjs --file dist-artifacts/release/release.json
-      - name: Refuse stable promote if unsigned
-        if: ${{ inputs.channel == 'stable' }}
+
+      - name: Refuse Open VSX publish without publisher authorization
         run: |
-          node -e "const r=require('./dist-artifacts/release/release.json'); if(r.unsigned||!r.signature){console.error('stable unsigned'); process.exit(1)} console.log('stable signed OK', r.keyId)"
+          echo "Open VSX publish is skipped: publisher authorization is not confirmed."
+          echo "Do not claim gallery publish from this workflow."
 
       - name: Attest provenance
         continue-on-error: true
@@ -93,24 +156,36 @@ jobs:
       - name: Upload release artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ide-release-${{ inputs.channel }}-${{ inputs.version }}
+          name: ide-release-${{ steps.meta.outputs.channel }}-${{ steps.meta.outputs.version }}
           path: dist-artifacts/release/
 
       - name: Create GitHub Release
+        if: ${{ github.event_name == 'push' || inputs.publish == true }}
         env:
           GH_TOKEN: ${{ github.token }}
-          CHANNEL: ${{ inputs.channel }}
-          VERSION: ${{ inputs.version }}
-          UPDATE_SIGNING_KEY_PEM: ${{ secrets.UPDATE_SIGNING_KEY_PEM }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          CHANNEL: ${{ steps.meta.outputs.channel }}
+          SHA: ${{ steps.meta.outputs.sha }}
         run: |
-          TAG="ide-v${VERSION}+oss.$(grep '^UPSTREAM_TAG=' UPSTREAM | cut -d= -f2)"
-          EXTRA=()
-          if [ "$CHANNEL" != "stable" ] || [ -z "$UPDATE_SIGNING_KEY_PEM" ]; then
-            EXTRA+=(--prerelease)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists — refusing overwrite"
+            exit 1
           fi
           gh release create "$TAG" \
+            --target "$SHA" \
             --title "AI-HUB IDE $VERSION ($CHANNEL)" \
-            --notes-file dist-artifacts/release/RELEASE_NOTES.md \
-            "${EXTRA[@]}" \
-            dist-artifacts/release/* \
-            || gh release upload "$TAG" dist-artifacts/release/* --clobber
+            --notes-file docs/releases/RELEASE_NOTES.md \
+            --prerelease \
+            dist-artifacts/release/*
+
+      - name: Re-download release assets and verify checksums
+        if: ${{ github.event_name == 'push' || inputs.publish == true }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          mkdir -p /tmp/ide-release
+          gh release download "$TAG" --dir /tmp/ide-release
+          (cd /tmp/ide-release && sha256sum -c SHA256SUMS.txt)
+          test -f /tmp/ide-release/ai-hub-0.5.4.vsix

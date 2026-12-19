@@ -4,6 +4,11 @@ Extension-specific notes: [`extensions/ai-hub/CHANGELOG.md`](extensions/ai-hub/C
 
 ## [Unreleased]
 
+### Release engineering
+
+- Independent IDE product version `0.1.0-preview` (`IDE_VERSION`); Code-OSS `1.151.0` remains the host pin
+- Release workflow requires CI/Overlay on the exact SHA, builds and verifies the VSIX, and refuses to overwrite an existing GitHub Release
+
 ### Extension VSIX packaging
 
 - Fix VSIX entrypoint `./out/src/extension.js` and include compiled runtime modules
