@@ -11,6 +11,7 @@
 - `signtool.exe` из Windows SDK добавляется в PATH, чтобы unsigned-preview упаковка завершалась без Authenticode secrets
 - Поле `quality` не задаётся, чтобы Code-OSS пропускал генерацию Node compile-cache (она запускает упакованный GUI)
 - Загрузки `@vscode/ripgrep` аутентифицируются и предзагружают prebuilt-архив, чтобы `pnpm install` установщика не падал на unauthenticated API 403
+- Перед Inno setup выполняется `vscode-win32-x64-inno-updater`, чтобы в payload появился `tools/inno_updater.exe`
 
 ### Сборка Windows installer
 
