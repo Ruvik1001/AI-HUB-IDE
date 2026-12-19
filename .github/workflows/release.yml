@@ -25,8 +25,13 @@ permissions:
   actions: read
 
 jobs:
-  release:
+  preflight:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      sha: ${{ steps.meta.outputs.sha }}
+      channel: ${{ steps.meta.outputs.channel }}
+      tag: ${{ steps.meta.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -100,6 +105,84 @@ jobs:
             exit 1
           fi
 
+      - name: Refuse existing GitHub Release
+        if: ${{ github.event_name == 'push' || inputs.publish == true }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          if gh release view "$TAG" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            echo "Release $TAG already exists — refusing overwrite"
+            exit 1
+          fi
+
+  windows-installer:
+    needs: preflight
+    runs-on: windows-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.22.3"
+      - name: Build Windows installer
+        env:
+          AIHUB_CHANNEL: ${{ needs.preflight.outputs.channel }}
+          GITHUB_TOKEN: ${{ github.token }}
+          WINDOWS_CERT_PFX: ${{ secrets.WINDOWS_CERT_PFX }}
+          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        shell: pwsh
+        run: |
+          .\scripts\build-electron-installer.ps1
+          if (-not (Test-Path dist-artifacts/windows-x64-installer/aihub-ide-setup.exe)) {
+            throw "missing dist-artifacts/windows-x64-installer/aihub-ide-setup.exe"
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ide-windows-setup
+          path: dist-artifacts/windows-x64-installer/aihub-ide-setup.exe
+          if-no-files-found: error
+
+  linux-installer:
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.22.3"
+      - name: Install Debian packaging tools
+        run: sudo apt-get update && sudo apt-get install -y fakeroot dpkg
+      - name: Build Linux .deb installer
+        env:
+          AIHUB_CHANNEL: ${{ needs.preflight.outputs.channel }}
+          GITHUB_TOKEN: ${{ github.token }}
+          LINUX_GPG_PRIVATE_KEY: ${{ secrets.LINUX_GPG_PRIVATE_KEY }}
+        run: |
+          chmod +x scripts/*.sh
+          ./scripts/build-electron-installer.sh
+          test -f dist-artifacts/linux-x64-installer/aihub-ide-setup.deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ide-linux-setup
+          path: dist-artifacts/linux-x64-installer/aihub-ide-setup.deb
+          if-no-files-found: error
+
+  release:
+    needs: [preflight, windows-installer, linux-installer]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.22.3"
+          cache: npm
+          cache-dependency-path: extensions/ai-hub/package-lock.json
+
       - name: Build and verify VSIX
         working-directory: extensions/ai-hub
         run: |
@@ -111,26 +194,46 @@ jobs:
 
       - name: Build linux overlay (preview)
         env:
-          AIHUB_CHANNEL: ${{ steps.meta.outputs.channel }}
+          AIHUB_CHANNEL: ${{ needs.preflight.outputs.channel }}
           AIHUB_UNSIGNED: "1"
         run: |
           chmod +x scripts/*.sh
           bash scripts/ci-smoke-overlay.sh
 
+      - name: Download desktop installers
+        uses: actions/download-artifact@v4
+        with:
+          name: ide-windows-setup
+          path: dist-artifacts/release-installers
+
+      - name: Download Linux installer
+        uses: actions/download-artifact@v4
+        with:
+          name: ide-linux-setup
+          path: dist-artifacts/release-installers
+
       - name: Assemble release bundle
         env:
-          CHANNEL: ${{ steps.meta.outputs.channel }}
-          VERSION: ${{ steps.meta.outputs.version }}
+          CHANNEL: ${{ needs.preflight.outputs.channel }}
+          VERSION: ${{ needs.preflight.outputs.version }}
           UPDATE_SIGNING_KEY_PEM: ${{ secrets.UPDATE_SIGNING_KEY_PEM }}
         run: |
           node scripts/assemble-release.mjs
           cp extensions/ai-hub/ai-hub-*.vsix dist-artifacts/release/
           cp LICENSE dist-artifacts/release/LICENSE
+          cp dist-artifacts/release-installers/aihub-ide-setup.exe dist-artifacts/release/
+          cp dist-artifacts/release-installers/aihub-ide-setup.deb dist-artifacts/release/
+          git archive --format=tar.gz --prefix="ai-hub-ide-${{ needs.preflight.outputs.version }}/" -o dist-artifacts/release/aihub-ide-source.tar.gz HEAD
+          git archive --format=zip --prefix="ai-hub-ide-${{ needs.preflight.outputs.version }}/" -o dist-artifacts/release/aihub-ide-source.zip HEAD
+          test -f dist-artifacts/release/aihub-ide-setup.exe
+          test -f dist-artifacts/release/aihub-ide-setup.deb
+          test -s dist-artifacts/release/aihub-ide-source.tar.gz
+          test -s dist-artifacts/release/aihub-ide-source.zip
 
       - name: Sign release manifest when key present
         env:
           UPDATE_SIGNING_KEY_PEM: ${{ secrets.UPDATE_SIGNING_KEY_PEM }}
-          CHANNEL: ${{ steps.meta.outputs.channel }}
+          CHANNEL: ${{ needs.preflight.outputs.channel }}
         run: |
           if [ -z "$UPDATE_SIGNING_KEY_PEM" ]; then
             echo "No signing key — leaving unsigned-preview"
@@ -156,17 +259,17 @@ jobs:
       - name: Upload release artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ide-release-${{ steps.meta.outputs.channel }}-${{ steps.meta.outputs.version }}
+          name: ide-release-${{ needs.preflight.outputs.channel }}-${{ needs.preflight.outputs.version }}
           path: dist-artifacts/release/
 
       - name: Create GitHub Release
         if: ${{ github.event_name == 'push' || inputs.publish == true }}
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.meta.outputs.tag }}
-          VERSION: ${{ steps.meta.outputs.version }}
-          CHANNEL: ${{ steps.meta.outputs.channel }}
-          SHA: ${{ steps.meta.outputs.sha }}
+          TAG: ${{ needs.preflight.outputs.tag }}
+          VERSION: ${{ needs.preflight.outputs.version }}
+          CHANNEL: ${{ needs.preflight.outputs.channel }}
+          SHA: ${{ needs.preflight.outputs.sha }}
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG already exists — refusing overwrite"
@@ -183,9 +286,13 @@ jobs:
         if: ${{ github.event_name == 'push' || inputs.publish == true }}
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.meta.outputs.tag }}
+          TAG: ${{ needs.preflight.outputs.tag }}
         run: |
           mkdir -p /tmp/ide-release
           gh release download "$TAG" --dir /tmp/ide-release
           (cd /tmp/ide-release && sha256sum -c SHA256SUMS.txt)
           test -f /tmp/ide-release/ai-hub-0.6.0.vsix
+          test -f /tmp/ide-release/aihub-ide-setup.exe
+          test -f /tmp/ide-release/aihub-ide-setup.deb
+          test -f /tmp/ide-release/aihub-ide-source.tar.gz
+          test -f /tmp/ide-release/aihub-ide-source.zip

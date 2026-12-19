@@ -69,11 +69,10 @@ fi
 
 TASKS="$(pnpm run gulp --tasks-simple 2>&1 || true)"
 CANDIDATE=""
-for t in vscode-linux-x64-build-deb vscode-linux-x64-build-rpm vscode-linux-x64-min vscode-linux-x64; do
+for t in vscode-linux-x64-build-deb vscode-linux-x64-min vscode-linux-x64; do
   if echo "$TASKS" | grep -qx "$t"; then CANDIDATE="$t"; break; fi
 done
 if [[ -z "$CANDIDATE" ]]; then
-  # Prefer min client package then deb if listed loosely
   CANDIDATE="$(echo "$TASKS" | grep -E '^vscode-linux-x64' | head -1 || true)"
 fi
 if [[ -z "$CANDIDATE" ]]; then
@@ -97,7 +96,7 @@ if [[ -n "$PAYLOAD" ]]; then
 fi
 
 # Collect common outputs
-shopt -s nullglob
+shopt -s globstar nullglob
 FOUND=( .build/linux/**/*.deb .build/linux/**/*.rpm .build/linux/**/*.tar.gz \
   VSCode-linux-x64/*.tar.gz ../.build/linux/**/*.deb )
 shopt -u nullglob
@@ -114,6 +113,17 @@ EOF
 fi
 
 cp -f "${FOUND[@]}" "$OUT/" || true
+DEB=""
+for f in "${FOUND[@]}"; do
+  case "$f" in
+    *.deb) DEB="$f"; break ;;
+  esac
+done
+if [[ -z "$DEB" ]]; then
+  echo "Linux installer build produced no .deb" | tee -a "$LOG"
+  exit 1
+fi
+cp -f "$DEB" "$OUT/aihub-ide-setup.deb"
 UNSIGNED=1
 if [[ -n "${LINUX_GPG_PRIVATE_KEY:-}" ]]; then
   bash "$ROOT/scripts/sign-linux-artifact.sh" "$OUT"

@@ -10,6 +10,8 @@ Preview overlay / пакет расширения. Это не Stable desktop di
 
 Встроенный Copilot/Chat chrome отключён. Команды Chat/onboarding открывают чат AI-HUB. Overlay CI ищет leftover тексты VS Code / Copilot. Перевод промптов идёт через аутентифицированный клиент Local Runtime. Из IDE доступны detect/start Local Runtime и скачивание моделей с согласием. В чате можно выбрать локальную модель; inference остаётся в Runtime.
 
-Самоподписанные update/Authenticode/GPG ключи могут подписывать preview. Checksums записываются после подписи манифеста. Более ранние теги `ide-v0.1.0-preview+oss.1.151.0`, `ide-v0.2.0-preview+oss.1.151.0` и `ide-v0.2.1-preview+oss.1.151.0` остаются опубликованными и не перезаписываются. Stable по-прежнему требует claimed installer и clean VM smoke. Desktop installers не заявлены. Open VSX не опубликован.
+В preview входят `aihub-ide-setup.exe`, `aihub-ide-setup.deb` и архивы исходников `aihub-ide-source.tar.gz` / `aihub-ide-source.zip`. Эти установщики остаются unsigned preview и незаявленными до clean VM smoke.
+
+Самоподписанные update/Authenticode/GPG ключи могут подписывать preview. Checksums записываются после подписи манифеста. Более ранние теги `ide-v0.1.0-preview+oss.1.151.0`, `ide-v0.2.0-preview+oss.1.151.0`, `ide-v0.2.1-preview+oss.1.151.0` и `ide-v0.2.2-preview+oss.1.151.0` остаются опубликованными и не перезаписываются. Stable по-прежнему требует claimed installer и clean VM smoke. Desktop installers не заявлены. Open VSX не опубликован.
 
 English: [RELEASE_NOTES.md](RELEASE_NOTES.md).

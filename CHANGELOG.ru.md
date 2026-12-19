@@ -15,6 +15,7 @@
 - Встроенный Copilot/Chat chrome отключён; чат IDE — AI-HUB chat
 - Перевод промптов идёт через аутентифицированный клиент Local Runtime
 - Checksums считаются после подписи манифеста, чтобы `release.json` сходился при повторной загрузке
+- Preview GitHub Release кладёт `aihub-ide-setup.exe`, `aihub-ide-setup.deb` и архивы исходников
 
 
 ### Сборка Windows installer

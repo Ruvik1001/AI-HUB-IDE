@@ -161,6 +161,9 @@ if (-not $found -or $found.Count -eq 0) {
 foreach ($f in $found) {
   Copy-Item $f.FullName -Destination $Out -Force
 }
+$canonicalSetup = $found | Where-Object { $_.Name -match '(?i)user.?setup|usersetup' } | Select-Object -First 1
+if (-not $canonicalSetup) { $canonicalSetup = $found | Select-Object -First 1 }
+Copy-Item $canonicalSetup.FullName -Destination (Join-Path $Out "aihub-ide-setup.exe") -Force
 
 $unsigned = -not $env:WINDOWS_CERT_PFX
 if (-not $unsigned) {

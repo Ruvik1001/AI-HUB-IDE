@@ -15,6 +15,7 @@ Extension-specific notes: [`extensions/ai-hub/CHANGELOG.md`](extensions/ai-hub/C
 - Built-in Copilot/Chat chrome is disabled; AI-HUB chat is the IDE chat surface
 - Prompt translation uses the authenticated Local Runtime client
 - Release checksums are computed after manifest signing so `release.json` verifies on re-download
+- Preview GitHub Release attaches `aihub-ide-setup.exe`, `aihub-ide-setup.deb`, and source archives
 
 ### Windows installer build
 
