@@ -23,6 +23,7 @@ Official steps: [How to Contribute](https://github.com/microsoft/vscode/wiki/How
 cd D:\Project\AI-HUB-COMPONENTS\AI-HUB-IDE
 .\scripts\fetch-upstream.ps1
 .\scripts\apply-product.ps1
+# apply-product merges overlay branding onto upstream product.json
 .\scripts\bundle-extension.ps1
 .\scripts\build-dev.ps1
 ```
@@ -32,6 +33,7 @@ cd D:\Project\AI-HUB-COMPONENTS\AI-HUB-IDE
 # Linux/macOS
 ./scripts/fetch-upstream.sh
 ./scripts/apply-product.sh
+# apply-product merges overlay branding onto upstream product.json
 ./scripts/bundle-extension.sh
 ./scripts/build-dev.sh
 ```

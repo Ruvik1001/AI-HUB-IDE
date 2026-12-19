@@ -6,6 +6,11 @@ Extension-specific notes: [`extensions/ai-hub/CHANGELOG.md`](extensions/ai-hub/C
 
 ### Windows installer build
 
+- Merge branding onto upstream Code-OSS `product.json` instead of replacing it
+- Do not mark the OSS distribution `quality: stable` (that path requires AppX context-menu metadata)
+
+### Windows installer build
+
 - Build the `vscode-win32-x64` payload before Inno user/system setup
 - Collect only `*Setup*.exe`; a plain editor binary is not treated as an installer
 

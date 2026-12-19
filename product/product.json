@@ -63,7 +63,7 @@
   "twitterUrl": "",
   "askForHelpUrl": "",
   "updateUrl": "",
-  "quality": "stable",
+  "quality": "oss",
   "enableTelemetry": false,
   "builtInExtensions": [],
   "aihubNotMicrosoftProduct": true,

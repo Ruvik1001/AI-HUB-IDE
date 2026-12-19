@@ -6,6 +6,11 @@
 
 ### Сборка Windows installer
 
+- Брендинг накладывается на upstream `product.json` Code-OSS, файл больше не заменяется целиком
+- OSS-дистрибутив не помечается `quality: stable` (этот путь требует AppX context-menu metadata)
+
+### Сборка Windows installer
+
 - Сначала собирается payload `vscode-win32-x64`, затем Inno user/system setup
 - Берутся только `*Setup*.exe`; обычный бинарник редактора не считается установщиком
 
