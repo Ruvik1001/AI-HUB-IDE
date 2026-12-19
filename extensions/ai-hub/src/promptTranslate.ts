@@ -4,28 +4,33 @@
  */
 import * as vscode from "vscode";
 import { LocalRuntimeClient } from "./localRuntimeClient";
-import { shouldTranslate, translationSavings } from "./promptTranslatePure";
+import { defaultRuntimeBaseUrl } from "./localRuntimePathsPure";
+import { looksNonEnglish, shouldTranslate, translationSavings } from "./promptTranslatePure";
+
+function runtimeClient(): LocalRuntimeClient {
+  const configured = vscode.workspace.getConfiguration("aihub").get<string>("localRuntimeUrl");
+  return new LocalRuntimeClient({
+    baseUrl: configured || defaultRuntimeBaseUrl(),
+    timeoutMs: 60_000,
+  });
+}
 
 async function localComplete(
   client: LocalRuntimeClient,
   system: string,
   text: string
 ): Promise<string | null> {
-  const res = await fetch(`${client.url}/v1/chat/completions`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${client.accessToken || ""}`,
-    },
-    body: JSON.stringify({
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: text.slice(0, 8000) },
-      ],
-    }),
+  const modelId =
+    vscode.workspace.getConfiguration("aihub").get<string>("localModelId") || undefined;
+  const res = await client.chatCompletions({
+    model: modelId,
+    messages: [
+      { role: "system", content: system },
+      { role: "user", content: text.slice(0, 8000) },
+    ],
   });
   if (!res.ok) return null;
-  const body = (await res.json()) as {
+  const body = res.body as {
     choices?: Array<{ message?: { content?: string } }>;
   };
   const out = String(body.choices?.[0]?.message?.content || "").trim();
@@ -38,7 +43,7 @@ export async function maybeTranslateReply(
 ): Promise<string> {
   const enabled = vscode.workspace.getConfiguration("aihub").get<boolean>("translatePrompts") === true;
   if (!enabled || !reply.trim()) return reply;
-  const client = new LocalRuntimeClient({ timeoutMs: 12_000 });
+  const client = runtimeClient();
   const health = await client.health();
   if (!health.ok) {
     output?.appendLine(`[translate-reply] fail-open: runtime ${health.error}`);
@@ -52,7 +57,7 @@ export async function maybeTranslateReply(
   try {
     const translated = await localComplete(
       client,
-      "Translate the user text into the language of the original user request (typically Russian). Return only the translation. Do not add commentary.",
+      "You are a translator. Translate the text into the language of the original user request (typically Russian). Output only the translation. Do not repeat the source text.",
       reply
     );
     return translated || reply;
@@ -72,7 +77,7 @@ export async function maybeTranslatePrompt(
   if (!shouldTranslate({ enabled, text })) {
     return { text, translated: false };
   }
-  const client = new LocalRuntimeClient({ timeoutMs: 12_000 });
+  const client = runtimeClient();
   const health = await client.health();
   if (!health.ok) {
     output?.appendLine(`[translate] fail-open: runtime ${health.error}`);
@@ -86,11 +91,15 @@ export async function maybeTranslatePrompt(
   try {
     const translated = await localComplete(
       client,
-      "Translate the user text to English. Return only the translation. Do not add commentary.",
+      "You are a translator. Translate the following text into English. Output only the English translation. Do not repeat the source text.",
       text
     );
     if (!translated) {
       output?.appendLine("[translate] fail-open: empty translation");
+      return { text, translated: false };
+    }
+    if (looksNonEnglish(translated)) {
+      output?.appendLine("[translate] fail-open: translation still non-English");
       return { text, translated: false };
     }
     const metrics = translationSavings(text, translated);
