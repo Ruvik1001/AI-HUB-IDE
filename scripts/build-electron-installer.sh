@@ -36,6 +36,14 @@ if grep -Eq '"quality"[[:space:]]*:' "$CACHE/product.json"; then
   echo "Merged product.json must omit quality" >&2
   exit 1
 fi
+if grep -q 'GitHub\.copilot' "$CACHE/product.json"; then
+  echo "Merged product.json still contains GitHub Copilot product hooks" >&2
+  exit 1
+fi
+if ! grep -q 'aihub.disabled-chat-agent' "$CACHE/product.json"; then
+  echo "Merged product.json missing required defaultChatAgent stub" >&2
+  exit 1
+fi
 
 # @vscode/ripgrep postinstall uses api.github.com unless the archive is already cached.
 # Prefetch from the GitHub release download URL so CI is not blocked by unauthenticated 403s.
@@ -75,6 +83,15 @@ fi
 
 echo "Running gulp $CANDIDATE …"
 pnpm run gulp "$CANDIDATE" 2>&1 | tee -a "$LOG"
+
+PAYLOAD=""
+for d in "$ROOT/.cache/VSCode-linux-x64" "$CACHE/../VSCode-linux-x64"; do
+  if [[ -d "$d/resources/app/extensions" ]]; then PAYLOAD="$d"; break; fi
+done
+if [[ -n "$PAYLOAD" ]]; then
+  node "$ROOT/scripts/strip-copilot-payload.mjs" "$PAYLOAD"
+  test -f "$PAYLOAD/resources/app/extensions/ai-hub/package.json"
+fi
 
 # Collect common outputs
 shopt -s nullglob

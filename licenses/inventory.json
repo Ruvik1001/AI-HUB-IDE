@@ -37,7 +37,7 @@
   ],
   "explicitly_not_included": [
     "Visual Studio Marketplace extensions or Microsoft proprietary VS Code assets",
-    "GitHub Copilot / defaultChatAgent product hooks",
+    "GitHub Copilot product hooks and the packaged extensions/copilot payload",
     "Unreviewed third-party extensions from stock VS Code recommendations"
   ]
 }

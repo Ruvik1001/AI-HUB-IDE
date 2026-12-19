@@ -31,7 +31,8 @@ grep -q 'AI-HUB IDE' .cache/vscode/product.json
 grep -q 'open-vsx.org' .cache/vscode/product.json
 ! grep -qi 'marketplace.visualstudio.com' .cache/vscode/product.json
 ! grep -Eq '"quality"[[:space:]]*:' .cache/vscode/product.json
-node -e "const p=require('./.cache/vscode/product.json'); if(!Array.isArray(p.builtInExtensions)||p.builtInExtensions.length===0) process.exit(1); if(p.defaultChatAgent) process.exit(1);"
+! grep -q 'GitHub\.copilot' .cache/vscode/product.json
+node -e "const p=require('./.cache/vscode/product.json'); if(!Array.isArray(p.builtInExtensions)||p.builtInExtensions.length===0) process.exit(1); if(!p.defaultChatAgent||p.defaultChatAgent.extensionId!=='aihub.disabled-chat-agent') process.exit(1);"
 
 node scripts/generate-extension-sbom.mjs
 mkdir -p dist-artifacts/_staging
